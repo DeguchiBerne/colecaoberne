@@ -57,6 +57,15 @@
             .alavanca-lateral { display: none; } /* em tela estreita valem os botões no fim da estante */
         }
 
+        /* Telas grandes: a estante alarga e sobram 160px de cada lado para as setas e o Berninho */
+        @media (min-width: 1420px) {
+            #estanteContainer {
+                --larga: min(1900px, 100vw - 320px);
+                max-width: none;
+                margin-inline: calc(50% - var(--larga) / 2);
+            }
+        }
+
         #modalDetalhes > div {
             animation: abrirLivro 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             transform-origin: center;
