@@ -39,6 +39,18 @@ const FALAS_BERNINHO = {
             'Nos Estados Unidos, o Game Boy de 1989 vinha com o Tetris na caixa.',
             'Assoprar o cartucho não consertava nada: o que ajudava era tirar e encaixar de novo.'
         ]
+    },
+    admin: {
+        ola: 'Acesso liberado. Eu sou o Berninho, o administrador do sistema. Quer ajuda com o painel?',
+        menu: 'Sistema no ar. O que vamos resolver?',
+        chegada: 'Você entrou na sala de controle. Daqui dá para mexer em tudo, então vá com calma!',
+        vazio: 'Nenhum registro encontrado. Confira o título e tente de novo.',
+        fatos: [
+            'Em 1947, a equipe do computador Mark II achou uma mariposa presa na máquina e colou o inseto no diário: "primeiro caso real de um bug encontrado".',
+            'Matrix chegou aos cinemas em 1999. Os óculos escuros eu peguei emprestados!',
+            'O código verde que cai na tela em Matrix foi feito com letras tiradas de livros de receita de sushi.',
+            'Faça um Backup JSON antes de uma mudança grande. Administrador prevenido dorme enrolado e tranquilo.'
+        ]
     }
 };
 
@@ -69,12 +81,13 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 
 (function iniciarBerninho() {
     if (typeof document === 'undefined') return; // teste no Node
-    const noAcervo = !!document.getElementById('searchInput');
+    const noPainel = !!document.getElementById('wrapperAdmin');
+    const noAcervo = !noPainel && !!document.getElementById('searchInput');
     const lembrar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch (e) { /* sem espaço: só não lembra */ } };
     const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
     const raiz = document.createElement('aside');
-    raiz.className = 'berninho';
+    raiz.className = noPainel ? 'berninho tema-admin' : 'berninho';
     raiz.setAttribute('aria-label', 'Berninho, o ajudante');
     raiz.innerHTML = `
         <div class="berninho-balao painel" hidden>
@@ -164,8 +177,8 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     }
 
     function acervo() {
-        if (typeof colecao !== 'undefined') return colecao;
-        try { // na entrada, usa a lista guardada da última visita
+        if (noAcervo) return colecao;
+        try { // na entrada e no painel, usa a lista guardada da última visita
             return JSON.parse(localStorage.getItem('acervoCache')).map(o => Object.fromEntries(Object.entries(o).map(([c, v]) => [c.trim().toLowerCase(), v])));
         } catch (e) { return []; }
     }
@@ -180,7 +193,15 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     }
 
     function menu() {
-        const ajuda = noAcervo ? [
+        const abrir = (painel, mensagem) => () => { document.querySelector(painel).open = true; mostrar(painel + ' summary', mensagem); };
+        const ajuda = noPainel ? [
+            ['Editar uma obra', () => mostrar('#searchInput', 'Busque aqui pelo título. Na linha da obra ficam os botões Editar e Excluir e, nas coleções, o Álbum.')],
+            ['Mudar várias de uma vez', () => mostrar('#loteValor', 'Marque as obras na tabela, escolha a categoria e escreva o valor aqui. O botão Aplicar em Lote muda todas as marcadas.')],
+            ['O que falta comprar?', abrir('#painelFaltantes', 'Aqui estão os números que faltam em cada coleção.')],
+            ['O que precisa de conserto?', abrir('#painelQualidade', 'Aqui aparecem os cadastros com dados estranhos ou incompletos.')],
+            ['Excluí sem querer!', abrir('#painelLixeira', 'Calma! As obras excluídas ficam aqui e podem ser restauradas.')],
+            ['Fazer um backup', () => mostrar('button[onclick*="json"]', 'Este botão baixa uma cópia completa do acervo. O CSV ao lado abre no Excel.')]
+        ] : noAcervo ? [
             ['Como eu busco?', () => {
                 mostrar('#searchInput', 'Escreva aqui o título, o estilo ou a edição. Nem precisa de acento!' + (document.querySelector('#formatFilters button') ? ' Os botões logo abaixo filtram por formato.' : ''),
                     [['Quero buscar', () => { calar(); document.getElementById('searchInput').focus(); }], VOLTAR]);
@@ -256,8 +277,8 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     // Só puxa conversa sozinho na primeira visita; depois espera ser chamado
     setTimeout(() => {
         if (quieto() || !balao.hidden || document.querySelector('#modalDetalhes:not(.hidden)')) return;
-        if (visto) { if (noAcervo) comentarTroca(); return; }
-        if (noAcervo) sessionStorage.setItem('berninhoAmbiente', tema());
+        if (visto) { if (noAcervo || noPainel) comentarTroca(); return; }
+        if (noAcervo || noPainel) sessionStorage.setItem('berninhoAmbiente', tema());
         lembrar('berninhoVisto', '1');
         falar(falas().ola, [['Quero ajuda', () => menu()], ['Agora não', calar]]);
     }, 1800);
