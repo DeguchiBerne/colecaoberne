@@ -71,11 +71,9 @@ body.tema-banca {
     background-image: linear-gradient(rgba(13, 8, 32, 0.4), rgba(13, 8, 32, 0.75)), url('fundo-banca.jpg');
 }
 
-/* Provisório até as fotos da locadora: parede azul com faixa amarela e carpete */
 body.tema-locadora {
-    background-color: #12307f;
-    background-image: linear-gradient(#e9eefc 0 6px, transparent 90px), linear-gradient(transparent 0 62%, #ffd21f 62% 64%, transparent 64%),
-        repeating-linear-gradient(45deg, rgba(255, 210, 31, 0.1) 0 6px, transparent 6px 26px), linear-gradient(#2450c9, #0b1f63);
+    background-color: #0b1f63;
+    background-image: linear-gradient(rgba(5, 15, 56, 0.35), rgba(5, 15, 56, 0.7)), url('fundo-locadora.jpg');
 }
 
 /* Peças usadas nas páginas */
@@ -177,11 +175,10 @@ button.painel:hover { filter: brightness(1.25); }
     color: #c4122f;
     text-shadow: 0 0 10px rgba(255, 190, 90, 0.9);
 }
-.tema-locadora .movel { border: solid #d9dfee; border-width: 0 14px; background: #d9dfee; border-radius: 10px 10px 4px 4px; }
-.tema-locadora .movel-topo { aspect-ratio: auto; height: clamp(64px, 9vw, 112px); margin: 0 -14px; width: calc(100% + 28px); border-radius: 10px 10px 0 0; background: linear-gradient(#ffe36b, #ffd21f 12% 88%, #c99a00); box-shadow: inset 0 0 0 6px #1b46c4; }
-.tema-locadora .letreiro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--fonte-titulo); font-size: clamp(16px, 4vw, 46px); line-height: 1; text-transform: uppercase; color: #12307f; }
-.tema-locadora .prateleira { height: 232px; padding: 0 6% 28px; background: linear-gradient(transparent calc(100% - 28px), #f4f6fc calc(100% - 28px) calc(100% - 24px), #1b46c4 calc(100% - 24px)), linear-gradient(rgba(0, 0, 0, 0.35), transparent 26px), #aebbdc; }
-.tema-locadora .movel-base { aspect-ratio: auto; height: 50px; min-height: 0; background: linear-gradient(#1b46c4, #0a1f6b); }
+.tema-locadora .movel-topo { aspect-ratio: 1280 / 211; min-height: 64px; background-image: url('moveis/locadora-topo.jpg'); }
+.tema-locadora .letreiro { position: absolute; inset: 10% 3% 13%; display: flex; align-items: center; justify-content: center; font-family: var(--fonte-titulo); font-size: clamp(16px, 4vw, 46px); line-height: 1; text-transform: uppercase; color: #12307f; }
+.tema-locadora .prateleira { height: 232px; padding: 0 6% 26px; background-image: url('moveis/locadora-prateleira.jpg'); }
+.tema-locadora .movel-base { aspect-ratio: 1280 / 111; min-height: 40px; background-image: url('moveis/locadora-base.jpg'); }
 .tema-locadora .alavanca-lateral { background: #1b46c4; border-color: #ffd21f; color: #ffd21f; }
 .tema-locadora .alavanca-lateral:hover:not(:disabled) { background: #2a5cf0; }
 #modalBoxContainer.tema-locadora .titulo-obra { font-family: var(--fonte-titulo); background: #ffd21f; color: #0a1f6b; border: 3px solid #0a1f6b; padding: 0.4rem 0.7rem; }
@@ -356,7 +353,7 @@ button.painel:hover { filter: brightness(1.25); }
 }
 .porta.tema-biblioteca { background-image: linear-gradient(transparent 25%, rgba(20, 10, 4, 0.94) 72%), url('bibliofundo.jpg'); background-position: center, center 78%; border-radius: 160px 160px 6px 6px; }
 .porta.tema-banca { background-image: linear-gradient(transparent 25%, rgba(13, 8, 32, 0.94) 72%), url('fundo-banca.jpg'); }
-.porta.tema-locadora { background: linear-gradient(transparent 25%, rgba(5, 15, 56, 0.94) 72%), repeating-linear-gradient(45deg, rgba(255, 210, 31, 0.16) 0 8px, transparent 8px 30px), #1b46c4; }
+.porta.tema-locadora { background-image: linear-gradient(transparent 25%, rgba(5, 15, 56, 0.94) 72%), url('fundo-locadora.jpg'); }
 .porta[hidden] { display: none; }
 .porta:hover, .porta:focus-visible { transform: translateY(-6px); }
 .porta.tema-biblioteca:hover { box-shadow: 0 0 40px rgba(243, 190, 90, 0.45); }
@@ -369,14 +366,15 @@ button.painel:hover { filter: brightness(1.25); }
     .porta:hover, .porta:focus-visible { transform: none; }
 }
 
-/* Berninho, o ajudante (berninho.js). Cada imagem tem 4 movimentos (linhas) de 36 quadros de 210x240 */
-.tema-biblioteca { --berninho: url('berninho/biblioteca.webp'); }
-.tema-banca, .tema-locadora { --berninho: url('berninho/banca.webp'); } /* provisório: a locadora terá a roupa de atendente */
+/* Berninho, o ajudante (berninho.js). Cada imagem tem 4 movimentos (linhas) de 36 quadros de 240px de altura e --quadro de largura */
+.tema-biblioteca { --berninho: url('berninho/biblioteca.webp'); --quadro: 210; }
+.tema-banca { --berninho: url('berninho/banca.webp'); --quadro: 210; }
+.tema-locadora { --berninho: url('berninho/locadora.webp'); --quadro: 250; } /* mais largo: ele abre os braços com a fita na mão */
 .berninho { position: fixed; right: 8px; bottom: 6px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
 .berninho > * { pointer-events: auto; }
 .berninho-corpo {
-    width: 140px; /* a imagem tem 210px: até aqui fica nítida em telas com zoom de 150% */
-    aspect-ratio: 210 / 240;
+    width: calc(var(--quadro) * 2px / 3); /* dois terços da imagem: até aqui fica nítida em telas com zoom de 150% */
+    aspect-ratio: var(--quadro) / 240;
     background: var(--berninho) 0 0 / 3600% 400% no-repeat;
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7));
     transform-origin: 100% 100%;
@@ -389,16 +387,16 @@ button.painel:hover { filter: brightness(1.25); }
 @keyframes berninho-respira { 50% { transform: scale(1.02, 0.96); } }
 .berninho-balao { position: relative; width: min(300px, calc(100vw - 24px)); margin-bottom: 14px; padding: 14px; background: var(--detalhe-fundo); color: #fff; font-size: 0.9rem; line-height: 1.4; border-width: 2px; }
 .berninho-balao p { padding-right: 24px; }
-.berninho-balao::after { content: ''; position: absolute; right: 61px; bottom: -11px; width: 18px; height: 18px; background: var(--detalhe-fundo); border: solid var(--borda); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.berninho-balao::after { content: ''; position: absolute; right: calc(var(--quadro) * 1px / 3 - 9px); bottom: -11px; width: 18px; height: 18px; background: var(--detalhe-fundo); border: solid var(--borda); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .berninho-opcoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .berninho-opcoes .botao { font-size: 0.75rem; padding: 6px 10px; }
 .berninho-fechar { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; color: #fff; }
 /* Escondido: sobra só a cabeça espiando no canto */
 .berninho-escondido { bottom: 0; }
-.berninho-escondido .berninho-corpo { width: 110px; aspect-ratio: 2; background-size: 3600% auto; background-position: 0 -8px !important; opacity: 0.8; }
+.berninho-escondido .berninho-corpo { width: calc(var(--quadro) * 0.524px); aspect-ratio: var(--quadro) / 105; background-size: 3600% auto; background-position: 0 -8px !important; opacity: 0.8; }
 .berninho-escondido .berninho-corpo:hover, .berninho-escondido .berninho-corpo:focus-visible { opacity: 1; }
 .berninho-alvo { outline: 4px solid #fcd34d !important; outline-offset: 6px; border-radius: 8px; }
-@media (max-width: 640px) { .berninho-corpo { width: 112px; } .berninho-balao::after { right: 48px; } }
+@media (max-width: 640px) { .berninho-corpo { width: calc(var(--quadro) * 0.533px); } .berninho-balao::after { right: calc(var(--quadro) * 0.267px - 8px); } }
 @media (prefers-reduced-motion: reduce) { .berninho-corpo, .berninho-dormindo .berninho-corpo { animation: none; transition: none; } }
 @media print { .berninho { display: none; } }
 
