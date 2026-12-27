@@ -189,7 +189,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             ['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')],
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos.' + (document.querySelector('.porta.tema-locadora:not([hidden])') ? ' E na Locadora, os filmes e os videogames.' : ''))],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. E na Locadora, os filmes e os videogames.')],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);
@@ -228,8 +228,9 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 
     const quieto = () => raiz.classList.contains('berninho-escondido');
     let vazio = false;
-    avisarSemResultado = semNada => {
-        if (semNada && !vazio && !quieto()) falar(falas().vazio, [['Limpar a busca', () => {
+    avisarSemResultado = (semNada, emBreve) => {
+        if (emBreve) { if (!vazio && !quieto()) falar('Ainda estou arrumando estas prateleiras. Volte logo, que vem coisa boa!', [VOLTAR]); }
+        else if (semNada && !vazio && !quieto()) falar(falas().vazio, [['Limpar a busca', () => {
             document.getElementById('searchInput').value = '';
             calar();
             entrarNaSala('');
