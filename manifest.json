@@ -1,7 +1,7 @@
 {
-  "name": "Biblioteca do Berne",
-  "short_name": "Biblioteca",
-  "description": "Catálogo da biblioteca pessoal",
+  "name": "Coleção do Berne",
+  "short_name": "Coleção",
+  "description": "Catálogo da coleção pessoal",
   "lang": "pt-BR",
   "start_url": "index.html",
   "scope": "./",
