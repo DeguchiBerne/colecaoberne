@@ -177,8 +177,8 @@ button.painel:hover { filter: brightness(1.25); }
     color: #8c1722;
     text-shadow: 2px 2px 0 rgba(60, 30, 10, 0.25);
 }
-.tema-locadora .movel-topo { aspect-ratio: 1280 / 248; background-image: url('moveis/locadora-topo.jpg'); }
-.tema-locadora .letreiro { position: absolute; inset: 15% 15% 17% 25%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--fonte-titulo); font-size: clamp(14px, 4vw, 58px); line-height: 1; text-transform: uppercase; color: #ffe14d; text-shadow: 0 0 6px #ff2da0, 0 0 18px #ff2da0; }
+.tema-locadora .movel-topo { container-type: inline-size; aspect-ratio: 1280 / 248; background-image: url('moveis/locadora-topo.jpg'); }
+.tema-locadora .letreiro { position: absolute; inset: 15% 15% 17% 25%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--fonte-titulo); font-size: 4.4cqw; /* acompanha a placa */ white-space: nowrap; line-height: 1; text-transform: uppercase; color: #ffe14d; text-shadow: 0 0 6px #ff2da0, 0 0 18px #ff2da0; }
 .tema-locadora .prateleira { height: 232px; padding: 0 6% 26px; background-image: url('moveis/locadora-prateleira.jpg'); }
 .tema-locadora .movel-base { aspect-ratio: 1280 / 114; min-height: 40px; background-image: url('moveis/locadora-base.jpg'); }
 .tema-locadora .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
