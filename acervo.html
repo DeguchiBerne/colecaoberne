@@ -188,6 +188,7 @@
         };
         let ambiente = 'banca';
         const obrasDaqui = () => colecao.filter(o => ambienteDe(o.formato) === ambiente);
+        const emBreve = () => colecao.length > 0 && !obrasDaqui().length; // ambiente ainda sem nada na planilha
         const salasDaqui = () => SALAS.filter(s => (s.ambiente || 'banca') === ambiente);
         const vestir = (el, tema) => Object.keys(AMBIENTES).forEach(a => el.classList.toggle('tema-' + a, a === tema));
         let salaAtual = null;
@@ -433,7 +434,7 @@
             if (filtrados.length > 0) {
                 statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na estante, com ${obras.length} obras` : 'obras'} (Página ${paginaAtual + 1} de ${totalPaginas})`;
             } else {
-                statusExibicao.innerText = `Nenhuma obra encontrada com os critérios informados.`;
+                statusExibicao.innerText = emBreve() ? 'Em breve: os títulos ainda estão chegando.' : 'Nenhuma obra encontrada com os critérios informados.';
             }
 
             document.getElementById('btnAnterior').disabled = document.getElementById('btnAnteriorFim').disabled = paginaAtual === 0;
@@ -441,7 +442,7 @@
 
             gravarEstado();
             renderizarPrateleiras(dadosPagina);
-            avisarSemResultado(filtrados.length === 0);
+            avisarSemResultado(filtrados.length === 0, emBreve());
         }
 
         function mudarPagina(direcao) {
@@ -634,7 +635,7 @@
             });
             // O último livro da fileira se apoia nos outros quando sobra espaço
             if (!deFrente && livre > 60 && atual.children.length > 3 && atual.lastChild.matches('.lombada-livro, .lombada-gibi')) atual.lastChild.classList.add('inclinada');
-            if (!obrasNaEstante.length) atual.innerHTML = '<p class="prateleira-vazia">Nenhuma obra nesta estante.</p>';
+            if (!obrasNaEstante.length) atual.innerHTML = `<p class="prateleira-vazia">${emBreve() ? 'Em breve por aqui!' : 'Nenhuma obra nesta estante.'}</p>`;
             if (prateleiras.length < 2) nova(); // o móvel tem pelo menos duas prateleiras
             movel.replaceChildren(...prateleiras);
             focado?.focus({ preventScroll: true });
