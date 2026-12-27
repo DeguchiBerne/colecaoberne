@@ -1,4 +1,4 @@
-# Biblioteca do Berne
+# Coleção do Berne
 
 Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). Os dados ficam numa planilha Google acessada por um Google Apps Script.
 
