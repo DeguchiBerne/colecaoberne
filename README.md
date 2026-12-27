@@ -15,7 +15,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | Arquivo | Conteúdo |
 |---|---|
 | `common.js` | URL da API, escape de HTML, contagem de volumes, busca sem acento, cache local, diálogo de senha, helpers de acessibilidade e de filtros na URL |
-| `temas.css` | Os três visuais: biblioteca antiga (livros), banca/fliperama (quadrinhos) e locadora (filmes e jogos), com móveis, lombadas e álbum |
+| `temas.css` | Os três visuais: biblioteca antiga (livros), banca de jornal (quadrinhos) e locadora dos anos 90 (filmes e jogos), com móveis, lombadas e álbum |
 | `moveis/` | Fotos da estante e da banca, em topo, prateleira (repetida) e base |
 | `album.js` | Álbum do painel: uma foto por edição da coleção |
 | `estatisticas.js` / `.css` | Gráficos do painel (feitos em HTML/CSS) |
