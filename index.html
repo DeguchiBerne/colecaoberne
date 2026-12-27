@@ -23,15 +23,21 @@
 
     <main class="max-w-5xl w-full mx-auto my-auto py-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <a href="acervo.html?sala=livros" class="porta tema-biblioteca">
+            <a href="acervo.html?ambiente=biblioteca" class="porta tema-biblioteca">
                 <h2 class="titulo text-3xl sm:text-4xl mb-2">Biblioteca Antiga</h2>
                 <p class="text-sm text-slate-100 mb-4 max-w-xs">Os livros, em estantes de madeira, couro e luz de lamparina.</p>
                 <span class="botao">Abrir a porta &rarr;</span>
             </a>
-            <a href="acervo.html?formato=quadrinhos" class="porta tema-banca">
+            <a href="acervo.html?ambiente=banca" class="porta tema-banca">
                 <h2 class="titulo text-3xl sm:text-4xl mb-2">Banca &amp; Fliperama</h2>
-                <p class="text-sm text-slate-100 mb-4 max-w-xs">Os quadrinhos, numa banca com locadora e fliperama dos anos 80 e 90.</p>
+                <p class="text-sm text-slate-100 mb-4 max-w-xs">Os quadrinhos, numa banca com neon e fliperama dos anos 80 e 90.</p>
                 <span class="botao">Aperte Start &rarr;</span>
+            </a>
+            <!-- Locadora: tire o "hidden" quando houver filmes ou jogos na planilha -->
+            <a href="acervo.html?ambiente=locadora" class="porta tema-locadora" hidden>
+                <h2 class="titulo text-3xl sm:text-4xl mb-2">Locadora</h2>
+                <p class="text-sm text-slate-100 mb-4 max-w-xs">Os filmes e os videogames, como numa sexta à noite dos anos 90.</p>
+                <span class="botao">Aperte Play &rarr;</span>
             </a>
         </div>
         <p class="text-center mt-6">

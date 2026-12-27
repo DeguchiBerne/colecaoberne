@@ -26,13 +26,31 @@ const FALAS_BERNINHO = {
             'X-Men nº 1, de 1991, vendeu cerca de 8 milhões de exemplares. É o recorde de um gibi americano!',
             'A primeira revista da Mônica chegou às bancas em 1970.'
         ]
+    },
+    locadora: {
+        ola: 'Bem-vindo à locadora! Eu sou o Berninho, o atendente. Quer uma mão para escolher?',
+        menu: 'Filme ou videogame? No que eu ajudo?',
+        chegada: 'Bem-vindo à locadora! Filme ou videogame hoje?',
+        vazio: 'Ih, essa fita está alugada! Quer que eu limpe a busca?',
+        fatos: [
+            'O Super Nintendo chegou oficialmente ao Brasil em 1993, pela Playtronic.',
+            'Muita locadora cobrava multa de quem devolvia a fita sem rebobinar!',
+            'VHS é a sigla de Video Home System. O formato foi lançado no Japão em 1976.',
+            'Nos Estados Unidos, o Game Boy de 1989 vinha com o Tetris na caixa.',
+            'Assoprar o cartucho não consertava nada: o que ajudava era tirar e encaixar de novo.'
+        ]
     }
 };
 
-// Curiosidades tiradas do próprio acervo (itens com as chaves em minúsculas)
-function curiosidadesDoAcervo(lista) {
+// Curiosidades tiradas do próprio acervo (itens com as chaves em minúsculas). Com "onde", só falam daquele ambiente.
+function curiosidadesDoAcervo(lista, onde = '') {
+    if (onde) lista = lista.filter(o => ambienteDe(o.formato) === onde);
     if (!lista.length) return [];
-    const livros = lista.filter(o => normalizar(o.formato) === 'livro').length;
+    const conta = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    const quantos = quem => lista.filter(o => ambienteDe(o.formato) === quem).length;
+    const jogos = lista.filter(o => ehJogo(o.formato)).length, filmes = quantos('locadora') - jogos;
+    const partes = [[quantos('banca'), 'gibi ou coleção de quadrinhos', 'gibis e coleções de quadrinhos'], [quantos('biblioteca'), 'livro', 'livros'], [filmes, 'filme', 'filmes'], [jogos, 'jogo', 'jogos']]
+        .filter(([n]) => n).map(p => conta(...p));
     const edicoes = lista.reduce((soma, o) => soma + numerosDe(o.adquirido).length, 0);
     const familia = lista.filter(o => !normalizar(o['estilo literário']).includes('erotic'));
     const maiores = familia.map(o => [String(o.titulo).trim(), numerosDe(o.adquirido).length])
@@ -40,7 +58,7 @@ function curiosidadesDoAcervo(lista) {
     const estilos = {};
     familia.forEach(o => { const e = String(o['estilo literário'] || '').trim(); if (e) estilos[e] = (estilos[e] || 0) + 1; });
     const [estilo] = Object.entries(estilos).sort((a, b) => b[1] - a[1]);
-    const fatos = [`O acervo do Berne tem ${lista.length} obras: ${lista.length - livros} de quadrinhos e ${livros} livro${livros === 1 ? '' : 's'}.`];
+    const fatos = [`${onde ? `A ${onde}` : 'A coleção'} do Berne tem ${partes.join(', ').replace(/, ([^,]*)$/, ' e $1')}.`];
     if (edicoes > lista.length) fatos.push(`Contando cada número das coleções, são ${edicoes} edições na estante!`);
     maiores.forEach(([titulo, n], i) => fatos.push(`${i ? 'Uma das maiores coleções' : 'A maior coleção'} daqui é "${titulo}", com ${n} edições.`));
     if (estilo) fatos.push(`O estilo que mais aparece por aqui é "${estilo[0]}", com ${estilo[1]} obras.`);
@@ -69,7 +87,9 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     const balao = raiz.querySelector('.berninho-balao'), texto = raiz.querySelector('p');
     const opcoes = raiz.querySelector('.berninho-opcoes'), corpo = raiz.querySelector('.berninho-corpo');
 
-    const tema = () => (raiz.closest('.tema-banca, .tema-biblioteca') || document.body).classList.contains('tema-banca') ? 'banca' : 'biblioteca';
+    const temas = Object.keys(FALAS_BERNINHO);
+    const temaDe = el => temas.find(t => el.classList.contains('tema-' + t));
+    const tema = () => temaDe(raiz) || temaDe(document.body) || 'biblioteca';
     const falas = () => FALAS_BERNINHO[tema()];
 
     // Movimentos, na ordem das linhas da imagem: 36 quadros cada, todos começando com ele em pé
@@ -151,7 +171,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     }
     let contados = [];
     function curiosidade() {
-        const todos = [...falas().fatos, ...curiosidadesDoAcervo(acervo())];
+        const todos = [...falas().fatos, ...curiosidadesDoAcervo(acervo(), noAcervo ? tema() : '')];
         let novos = todos.filter(f => !contados.includes(f));
         if (!novos.length) { contados = []; novos = todos; }
         const fato = novos[Math.floor(Math.random() * novos.length)];
@@ -162,14 +182,14 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     function menu() {
         const ajuda = noAcervo ? [
             ['Como eu busco?', () => {
-                mostrar('#searchInput', 'Escreva aqui o título, o estilo ou a edição. Nem precisa de acento! Os botões logo abaixo filtram por formato.',
+                mostrar('#searchInput', 'Escreva aqui o título, o estilo ou a edição. Nem precisa de acento!' + (document.querySelector('#formatFilters button') ? ' Os botões logo abaixo filtram por formato.' : ''),
                     [['Quero buscar', () => { calar(); document.getElementById('searchInput').focus(); }], VOLTAR]);
             }],
-            ['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema, como Gotham City ou a Cripta do Terror. Clique em uma para entrar.')],
+            ...(document.querySelector('#salas button') ? [['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
             ['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')],
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'À Biblioteca Antiga vão os livros. Na Banca & Fliperama ficam os quadrinhos. Dá para trocar de lado quando quiser!')],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'À Biblioteca Antiga vão os livros. Na Banca & Fliperama ficam os quadrinhos.' + (document.querySelector('.porta.tema-locadora:not([hidden])') ? ' E na Locadora, os filmes e os videogames.' : ''))],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);
@@ -203,9 +223,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 
     // Na entrada, ele veste a roupa da porta em que o visitante está
     document.querySelectorAll('.porta').forEach(porta => ['mouseenter', 'focus'].forEach(evento => porta.addEventListener(evento, () => {
-        const banca = porta.classList.contains('tema-banca');
-        raiz.classList.toggle('tema-banca', banca);
-        raiz.classList.toggle('tema-biblioteca', !banca);
+        temas.forEach(t => raiz.classList.toggle('tema-' + t, t === temaDe(porta)));
     })));
 
     const quieto = () => raiz.classList.contains('berninho-escondido');
@@ -220,27 +238,25 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
         vazio = semNada;
     };
 
-    // Ao trocar de ala no acervo, comenta uma vez por visita
-    if (noAcervo) {
-        let anterior = tema();
-        new MutationObserver(() => {
-            if (tema() === anterior) return;
-            anterior = tema();
-            if (!pronto || quieto() || !balao.hidden || sessionStorage.getItem('berninhoTrocou')) return;
-            sessionStorage.setItem('berninhoTrocou', '1');
-            falar(falas().chegada, [VOLTAR], 'festa');
-        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // Ao chegar em um ambiente diferente do anterior, comenta uma vez por visita
+    function comentarTroca() {
+        const anterior = sessionStorage.getItem('berninhoAmbiente');
+        sessionStorage.setItem('berninhoAmbiente', tema());
+        if (!anterior || anterior === tema() || sessionStorage.getItem('berninhoTrocou')) return;
+        sessionStorage.setItem('berninhoTrocou', '1');
+        falar(falas().chegada, [VOLTAR], 'festa');
     }
 
-    let visto = '', pronto = false;
+    let visto = '';
     try { visto = localStorage.getItem('berninhoVisto'); if (localStorage.getItem('berninhoEscondido')) raiz.classList.add('berninho-escondido'); } catch (e) { /* sem armazenamento: trata como primeira visita */ }
     if (!quieto()) animar('parado');
     pintarCorpo();
     acordar();
     // Só puxa conversa sozinho na primeira visita; depois espera ser chamado
     setTimeout(() => {
-        pronto = true;
-        if (visto || quieto() || !balao.hidden || document.querySelector('#modalDetalhes:not(.hidden)')) return;
+        if (quieto() || !balao.hidden || document.querySelector('#modalDetalhes:not(.hidden)')) return;
+        if (visto) { if (noAcervo) comentarTroca(); return; }
+        if (noAcervo) sessionStorage.setItem('berninhoAmbiente', tema());
         lembrar('berninhoVisto', '1');
         falar(falas().ola, [['Quero ajuda', () => menu()], ['Agora não', calar]]);
     }, 1800);

@@ -1,14 +1,19 @@
 // node salas.teste.js
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
-const normalizar = fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0];
-vm.runInContext(normalizar + fs.readFileSync(__dirname + '/salas.js', 'utf8') + ';this.salas = SALAS; this.contem = salaContem;', ctx);
-const em = item => ctx.salas.filter(s => ctx.contem(s, item)).map(s => s.id).sort().join();
+const comum = fs.readFileSync(__dirname + '/common.js', 'utf8');
+vm.runInContext(comum.match(/const normalizar.*/)[0] + comum.match(/const FORMATOS_LOCADORA[\s\S]*?const ambienteDe.*/)[0] + fs.readFileSync(__dirname + '/salas.js', 'utf8') + ';this.salas = SALAS; this.contem = salaContem; this.ambienteDe = ambienteDe;', ctx);
+// só as salas do ambiente da obra, como na estante
+const em = item => ctx.salas.filter(s => (s.ambiente || 'banca') === ctx.ambienteDe(item.formato) && ctx.contem(s, item)).map(s => s.id).sort().join();
 
 assert.strictEqual(em({ titulo: 'Batman vs Aliens' }), 'batman,encontros,monstros');
 assert.strictEqual(em({ titulo: 'Turma da Mônica Laços' }), 'monica');
 assert.strictEqual(em({ titulo: 'Super-homem 2ª série' }), 'superman');
-assert.strictEqual(em({ titulo: 'Solaris', formato: 'Livro', 'estilo literário': 'Ficção Científica' }), 'livros');
+assert.strictEqual(em({ titulo: 'Solaris', formato: 'Livro', 'estilo literário': 'Terror' }), '');
+assert.strictEqual(em({ titulo: 'A Hora do Pesadelo', formato: 'VHS', 'estilo literário': 'Terror' }), 'meia-noite');
+assert.strictEqual(em({ titulo: 'Super Mario World', formato: 'SNES', 'estilo literário': 'Aventura' }), 'fase-bonus');
+const ambientes = { Livro: 'biblioteca', americano: 'banca', formatinho: 'banca', '': 'banca', VHS: 'locadora', 'DVD duplo': 'locadora', 'Blu-ray': 'locadora', bluray: 'locadora', SNES: 'locadora', 'Super Nintendo': 'locadora', Gameboy: 'locadora', 'Game Boy Color': 'locadora' };
+for (const [formato, onde] of Object.entries(ambientes)) assert.strictEqual(ctx.ambienteDe(formato), onde, formato);
 assert.strictEqual(em({ titulo: 'Creepshow', 'estilo literário': 'Terror / Humor' }), 'terror');
 assert.strictEqual(em({ titulo: 'Army of Darkness 1' }), '');
 assert.strictEqual(em({ titulo: 'Ex Machina 3 - Fato vs Ficção' }), '');

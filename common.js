@@ -144,6 +144,13 @@ async function buscarLista(aoReceber, usarCache = true, comSenha = false) {
 // Minúsculas e sem acentos, para busca ("sênhor" encontra "Senhor")
 const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+// Filmes e jogos da locadora, pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html).
+const FORMATOS_LOCADORA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^(snes|super nintendo)/, gameboy: /^game ?boy/ };
+const formaDe = formato => Object.keys(FORMATOS_LOCADORA).find(f => FORMATOS_LOCADORA[f].test(normalizar(formato))) || '';
+const ehJogo = formato => ['snes', 'gameboy'].includes(formaDe(formato));
+// Em que ambiente do site a obra fica. O nome é também o da classe tema-* (temas.css).
+const ambienteDe = formato => formaDe(formato) ? 'locadora' : normalizar(formato) === 'livro' ? 'biblioteca' : 'banca';
+
 // Torna um elemento não-botão (ex.: lombada) acessível: foco por Tab, Enter/Espaço e rótulo
 function tornarClicavel(el, rotulo) {
     el.tabIndex = 0;

@@ -1,4 +1,4 @@
-/* Os dois visuais do site: biblioteca antiga (livros) e banca/locadora dos anos 80-90 (quadrinhos).
+/* Os três visuais do site: biblioteca antiga (livros), banca dos anos 80-90 (quadrinhos) e locadora (filmes e jogos).
    A classe tema-* vale para a página (no body) ou só para um pedaço (cartão, janela de detalhes). */
 .tema-biblioteca {
     --fonte-titulo: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
@@ -38,7 +38,26 @@
     --papel-ponto: #bfe6f2;
 }
 
-body.tema-biblioteca, body.tema-banca {
+.tema-locadora {
+    --fonte-titulo: 'Arial Black', 'Franklin Gothic Heavy', Impact, sans-serif;
+    --fonte-botao: 'Trebuchet MS', Verdana, sans-serif;
+    --titulo: #ffd21f;
+    --sombra-titulo: 2px 2px 0 #0a1f6b, 4px 4px 0 #050f38;
+    --painel: linear-gradient(rgba(16, 42, 128, 0.95), rgba(9, 25, 84, 0.96));
+    --borda: #ffd21f;
+    --botao: #1b46c4;
+    --botao-texto: #fff;
+    --botao-borda: #9db8ff;
+    --botao-sombra: 0 3px 0 #0a1f6b;
+    --destaque: #ffd21f;
+    --destaque-texto: #0a1f6b;
+    --raio: 6px;
+    --detalhe-fundo: #0c2170;
+    --papel: #f7f9ff;
+    --papel-ponto: #cfdaf7;
+}
+
+body.tema-biblioteca, body.tema-banca, body.tema-locadora {
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -50,6 +69,13 @@ body.tema-biblioteca {
 body.tema-banca {
     background-color: #0d0820;
     background-image: linear-gradient(rgba(13, 8, 32, 0.4), rgba(13, 8, 32, 0.75)), url('fundo-banca.jpg');
+}
+
+/* Provisório até as fotos da locadora: parede azul com faixa amarela e carpete */
+body.tema-locadora {
+    background-color: #12307f;
+    background-image: linear-gradient(#e9eefc 0 6px, transparent 90px), linear-gradient(transparent 0 62%, #ffd21f 62% 64%, transparent 64%),
+        repeating-linear-gradient(45deg, rgba(255, 210, 31, 0.1) 0 6px, transparent 6px 26px), linear-gradient(#2450c9, #0b1f63);
 }
 
 /* Peças usadas nas páginas */
@@ -151,6 +177,15 @@ button.painel:hover { filter: brightness(1.25); }
     color: #c4122f;
     text-shadow: 0 0 10px rgba(255, 190, 90, 0.9);
 }
+.tema-locadora .movel { border: solid #d9dfee; border-width: 0 14px; background: #d9dfee; border-radius: 10px 10px 4px 4px; }
+.tema-locadora .movel-topo { aspect-ratio: auto; height: clamp(64px, 9vw, 112px); margin: 0 -14px; width: calc(100% + 28px); border-radius: 10px 10px 0 0; background: linear-gradient(#ffe36b, #ffd21f 12% 88%, #c99a00); box-shadow: inset 0 0 0 6px #1b46c4; }
+.tema-locadora .letreiro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--fonte-titulo); font-size: clamp(16px, 4vw, 46px); line-height: 1; text-transform: uppercase; color: #12307f; }
+.tema-locadora .prateleira { height: 232px; padding: 0 6% 28px; background: linear-gradient(transparent calc(100% - 28px), #f4f6fc calc(100% - 28px) calc(100% - 24px), #1b46c4 calc(100% - 24px)), linear-gradient(rgba(0, 0, 0, 0.35), transparent 26px), #aebbdc; }
+.tema-locadora .movel-base { aspect-ratio: auto; height: 50px; min-height: 0; background: linear-gradient(#1b46c4, #0a1f6b); }
+.tema-locadora .alavanca-lateral { background: #1b46c4; border-color: #ffd21f; color: #ffd21f; }
+.tema-locadora .alavanca-lateral:hover:not(:disabled) { background: #2a5cf0; }
+#modalBoxContainer.tema-locadora .titulo-obra { font-family: var(--fonte-titulo); background: #ffd21f; color: #0a1f6b; border: 3px solid #0a1f6b; padding: 0.4rem 0.7rem; }
+
 /* A barra cromada passa na frente das revistas */
 .tema-banca .prateleira::after {
     content: '';
@@ -259,6 +294,17 @@ button.painel:hover { filter: brightness(1.25); }
 .exposta-titulo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; overflow: hidden; font-family: var(--fonte-titulo); font-size: 14px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
 .exposta-pilha { box-shadow: 2px -2px 0 #e9e4d6, 3px -3px 0 #555, 5px -5px 0 #e9e4d6, 6px -6px 0 #555, 0 6px 6px -2px #000; }
 .exposta-box { outline: 3px solid #1a1020; border-right: 8px solid #0c0712; box-shadow: inset 0 0 0 2px var(--titulo), 0 8px 8px -2px #000; }
+/* Filmes e jogos: caixas e cartuchos. A capa enche a etiqueta sem deformar. */
+.exposta-frente[class*="forma-"] img { object-fit: cover; }
+.forma-vhs { border-radius: 2px; box-shadow: 5px 0 0 #15171f, 0 6px 6px -2px #000; }
+.forma-dvd { border: 3px solid #14151b; border-radius: 4px; }
+.forma-bluray { border: 2px solid #1668c7; border-top-width: 12px; border-radius: 5px; }
+.exposta-frente.forma-snes { background: #8d8d99; border: solid #a9a9b6; border-width: 12px 26px 20px; border-radius: 12px 12px 4px 4px; }
+.exposta-frente.forma-gameboy { background: #8b8b92; border: solid #a3a3aa; border-width: 20px 10px 12px; border-radius: 5px 5px 12px 5px; }
+.lombada-midia { border-radius: 2px; }
+.lombada-midia.com-capa { background-image: var(--curva), linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), var(--capa); background-size: auto, auto, auto 115%; background-position: center; }
+.lombada-midia.forma-bluray { border: 0; border-top: 12px solid #1668c7; }
+.lombada-midia.forma-snes, .lombada-midia.forma-gameboy { border-top: 8px solid #a9a9b6; border-bottom: 8px solid #a9a9b6; }
 .exposta .selo-edicoes { position: absolute; top: 6px; left: 0; z-index: 1; }
 .selo-origem { position: absolute; bottom: 20px; right: 0; z-index: 1; background: rgba(0, 0, 0, 0.8); color: #fcd34d; font-size: 9px; font-weight: 700; padding: 1px 4px; }
 .selo-real { background: #065f46; color: #fff; }
@@ -291,7 +337,7 @@ button.painel:hover { filter: brightness(1.25); }
 .capa-abrindo > span { position: static; display: block; contain: inline-size; }
 .album-numero { position: absolute; bottom: 0; right: 0; background: var(--destaque); color: var(--destaque-texto); font-size: 0.75rem; padding: 0 6px; }
 
-/* Entrada: duas portas */
+/* Entrada: uma porta por ambiente */
 .porta {
     position: relative;
     display: flex;
@@ -310,8 +356,11 @@ button.painel:hover { filter: brightness(1.25); }
 }
 .porta.tema-biblioteca { background-image: linear-gradient(transparent 25%, rgba(20, 10, 4, 0.94) 72%), url('bibliofundo.jpg'); background-position: center, center 78%; border-radius: 160px 160px 6px 6px; }
 .porta.tema-banca { background-image: linear-gradient(transparent 25%, rgba(13, 8, 32, 0.94) 72%), url('fundo-banca.jpg'); }
+.porta.tema-locadora { background: linear-gradient(transparent 25%, rgba(5, 15, 56, 0.94) 72%), repeating-linear-gradient(45deg, rgba(255, 210, 31, 0.16) 0 8px, transparent 8px 30px), #1b46c4; }
+.porta[hidden] { display: none; }
 .porta:hover, .porta:focus-visible { transform: translateY(-6px); }
 .porta.tema-biblioteca:hover { box-shadow: 0 0 40px rgba(243, 190, 90, 0.45); }
+.porta.tema-locadora:hover { box-shadow: 0 0 40px rgba(255, 210, 31, 0.55); }
 .porta.tema-banca:hover { box-shadow: 0 0 40px rgba(255, 45, 160, 0.6); }
 
 @media (max-width: 767px) { .porta { min-height: 300px; } }
@@ -322,7 +371,7 @@ button.painel:hover { filter: brightness(1.25); }
 
 /* Berninho, o ajudante (berninho.js). Cada imagem tem 4 movimentos (linhas) de 36 quadros de 210x240 */
 .tema-biblioteca { --berninho: url('berninho/biblioteca.webp'); }
-.tema-banca { --berninho: url('berninho/banca.webp'); }
+.tema-banca, .tema-locadora { --berninho: url('berninho/banca.webp'); } /* provisório: a locadora terá a roupa de atendente */
 .berninho { position: fixed; right: 8px; bottom: 6px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }
 .berninho > * { pointer-events: auto; }
 .berninho-corpo {
