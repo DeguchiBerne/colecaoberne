@@ -1,6 +1,6 @@
 // Salas temáticas da estante. Cada sala pega as obras por palavras do título ("titulo", já sem acento e em
 // minúsculas) ou por uma regra própria ("regra"). Uma obra pode estar em várias salas ou em nenhuma.
-// Para criar uma sala, copie um bloco. O "id" vai no link (acervo.html?sala=batman): não troque depois de divulgar.
+// "ambiente" diz onde a sala aparece; sem ele, é a banca. Para criar uma sala, copie um bloco. O "id" vai no link (acervo.html?sala=batman): não troque depois de divulgar.
 const SALAS = [
     { id: 'batman', nome: 'Gotham City', frase: 'Batman, seus aliados e seus vilões.',
         titulo: /batman|gotham|coringa|mulher-gato|asa noturna|knightfall|longo dia das bruxas/ },
@@ -24,7 +24,7 @@ const SALAS = [
         titulo: /moebius|manara|bilal|toppi|\bincal|metabaro|meriberica|valerian|edena|technopriest|metal hurlant|dylan dog|asterix|tintin|corto maltese|\btex\b|jodorowsky/ },
     { id: 'monica', nome: 'Bairro do Limoeiro', frase: 'Turma da Mônica e as releituras da Graphic MSP.',
         titulo: /monica|cascao|cebolinha|magali|chico bento|\bbidu\b|astronauta|penadinho|piteco|\bmsp\b|louco - fuga|horacio|cyberparodias|monicop|terrir/ },
-    { id: 'starwars', nome: 'Galáxia Muito Distante', frase: 'Star Wars em quadrinhos e livros.',
+    { id: 'starwars', nome: 'Galáxia Muito Distante', frase: 'Star Wars em quadrinhos.',
         titulo: /star wars/ },
     { id: 'monstros', nome: 'Aliens e Predadores', frase: 'O cinema de ficção dos anos 80 em quadrinhos.',
         titulo: /(?<!um |legiao )\baliens?\b|predador|predator|(?<!jogo do )exterminador|terminator|robocop|blade runner/ },
@@ -32,8 +32,12 @@ const SALAS = [
         titulo: /conan\b|\bkull\b|sonja|\bgroo\b|elric/ },
     { id: 'terror', nome: 'Cripta do Terror', frase: 'Para ler com a luz acesa.',
         regra: o => /terror/.test(o.estilo) },
-    { id: 'livros', nome: 'Biblioteca', frase: 'Os livros sem quadrinhos, com muita ficção científica.',
-        regra: o => o.formato === 'livro' }
+    { id: 'meia-noite', nome: 'Terror da Meia-Noite', frase: 'Apague a luz e aumente o volume.', ambiente: 'locadora',
+        regra: o => /terror|suspense/.test(o.estilo) && !ehJogo(o.formato) },
+    { id: 'sessao-da-tarde', nome: 'Sessão da Tarde', frase: 'Aventura e risada para a família toda.', ambiente: 'locadora',
+        regra: o => /aventura|comedia|humor|infantil|fantasia/.test(o.estilo) && !/terror|erotic/.test(o.estilo) && !ehJogo(o.formato) },
+    { id: 'fase-bonus', nome: 'Fase Bônus', frase: 'Assopre o cartucho e aperte Start.', ambiente: 'locadora',
+        regra: o => ehJogo(o.formato) }
 ];
 
 // item com as chaves em minúsculas, como no acervo.html
