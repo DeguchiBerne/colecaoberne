@@ -14,10 +14,10 @@ const FALAS_BERNINHO = {
         ]
     },
     banca: {
-        ola: 'E aí, beleza? Eu sou o Berninho, o dono do pedaço! Quer uma mão para explorar a banca?',
-        menu: 'Manda aí! O que você quer fazer?',
-        chegada: 'Chegamos na banca! Aperte o play, que aqui é só gibi.',
-        vazio: 'Putz, game over! Não achei nada com isso. Quer que eu limpe a busca?',
+        ola: 'Extra! Extra! Eu sou o Berninho, o jornaleiro. Quer uma mão para achar um gibi?',
+        menu: 'Pois não, freguês! O que vai ser hoje?',
+        chegada: 'Bem-vindo à banca! Aqui é só gibi, pode folhear à vontade.',
+        vazio: 'Ih, freguês, esse não chegou na banca! Não achei nada com isso. Quer que eu limpe a busca?',
         fatos: [
             '"Gibi" era o nome de uma revista lançada no Brasil em 1939. Ela fez tanto sucesso que virou apelido de todo quadrinho!',
             'O Superman estreou em 1938, na revista Action Comics nº 1.',
@@ -28,10 +28,10 @@ const FALAS_BERNINHO = {
         ]
     },
     locadora: {
-        ola: 'Bem-vindo à locadora! Eu sou o Berninho, o atendente. Quer uma mão para escolher?',
-        menu: 'Filme ou videogame? No que eu ajudo?',
-        chegada: 'Bem-vindo à locadora! Filme ou videogame hoje?',
-        vazio: 'Ih, essa fita está alugada! Quer que eu limpe a busca?',
+        ola: 'E aí, beleza? Eu sou o Berninho, o dono do pedaço! Quer uma mão para explorar a locadora?',
+        menu: 'Manda aí! O que você quer fazer?',
+        chegada: 'Chegamos na locadora! Puxe uma cadeira e aperte o play.',
+        vazio: 'Putz, game over! Não achei nada com isso. Quer que eu limpe a busca?',
         fatos: [
             'O Super Nintendo chegou oficialmente ao Brasil em 1993, pela Playtronic.',
             'Muita locadora cobrava multa de quem devolvia a fita sem rebobinar!',
@@ -189,7 +189,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             ['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')],
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'À Biblioteca Antiga vão os livros. Na Banca & Fliperama ficam os quadrinhos.' + (document.querySelector('.porta.tema-locadora:not([hidden])') ? ' E na Locadora, os filmes e os videogames.' : ''))],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos.' + (document.querySelector('.porta.tema-locadora:not([hidden])') ? ' E na Locadora, os filmes e os videogames.' : ''))],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);

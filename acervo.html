@@ -183,8 +183,8 @@
         // Cada ambiente só mostra o que é dele: filtros, salas, busca e contagem saem de obrasDaqui()
         const AMBIENTES = {
             biblioteca: { nome: 'Biblioteca do Berne', frase: 'Livros de capa de couro, poeira e lamparina.', total: 'Livros na biblioteca' },
-            banca: { nome: 'Banca do Berne', frase: 'Gibis, neon e fliperama, como nos anos 80 e 90.', total: 'Obras na banca' },
-            locadora: { nome: 'Locadora do Berne', frase: 'Filmes e videogames para o fim de semana. Rebobine antes de devolver!', total: 'Títulos na locadora' }
+            banca: { nome: 'Banca do Berne', frase: 'Gibis fresquinhos, direto da banca da esquina.', total: 'Obras na banca' },
+            locadora: { nome: 'Locadora do Berne', frase: 'Filmes, videogames e ficha para mais uma partida. Rebobine antes de devolver!', total: 'Títulos na locadora' }
         };
         let ambiente = 'banca';
         const obrasDaqui = () => colecao.filter(o => ambienteDe(o.formato) === ambiente);
