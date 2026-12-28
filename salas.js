@@ -32,12 +32,27 @@ const SALAS = [
         titulo: /conan\b|\bkull\b|sonja|\bgroo\b|elric/ },
     { id: 'terror', nome: 'Cripta do Terror', frase: 'Para ler com a luz acesa.',
         regra: o => /terror/.test(o.estilo) },
-    { id: 'meia-noite', nome: 'Terror da Meia-Noite', frase: 'Apague a luz e aumente o volume.', ambiente: 'locadora',
-        regra: o => /terror|suspense/.test(o.estilo) && !ehJogo(o.formato) },
-    { id: 'sessao-da-tarde', nome: 'Sessão da Tarde', frase: 'Aventura e risada para a família toda.', ambiente: 'locadora',
-        regra: o => /aventura|comedia|humor|infantil|fantasia/.test(o.estilo) && !/terror|erotic/.test(o.estilo) && !ehJogo(o.formato) },
-    { id: 'fase-bonus', nome: 'Fase Bônus', frase: 'Assopre o cartucho e aperte Start.', ambiente: 'locadora',
-        regra: o => ehJogo(o.formato) }
+    // Setores da biblioteca: um por estilo literário (coluna ESTILO LITERÁRIO). "Romance / Terror" entra nos dois.
+    { id: 'setor-ficcao-cientifica', nome: 'Ficção Científica', frase: 'Robôs, naves e futuros possíveis.', ambiente: 'biblioteca',
+        regra: o => /ficcao cientifica/.test(o.estilo) },
+    { id: 'setor-terror', nome: 'Terror', frase: 'Para ler com a vela acesa.', ambiente: 'biblioteca',
+        regra: o => /terror/.test(o.estilo) },
+    { id: 'setor-fantasia', nome: 'Fantasia', frase: 'Dragões, magos e mundos inventados.', ambiente: 'biblioteca',
+        regra: o => /fantasia/.test(o.estilo) },
+    { id: 'setor-nao-ficcao', nome: 'Não-Ficção', frase: 'Ciência, história, biografias e ideias.', ambiente: 'biblioteca',
+        regra: o => /nao.?ficcao/.test(o.estilo) },
+    { id: 'setor-policial', nome: 'Policial e Suspense', frase: 'Um crime, uma pista e o comissário Maigret.', ambiente: 'biblioteca',
+        regra: o => /policial|suspense/.test(o.estilo) },
+    { id: 'setor-romance', nome: 'Romance e Drama', frase: 'Histórias de gente e de sentimentos.', ambiente: 'biblioteca',
+        regra: o => /romance|drama/.test(o.estilo) },
+    { id: 'setor-aventura', nome: 'Aventura e Heróis', frase: 'De Moby Dick ao Super-Homem.', ambiente: 'biblioteca',
+        regra: o => /aventura|heroi/.test(o.estilo) },
+    { id: 'setor-infantil', nome: 'Infantil e Fábulas', frase: 'Para os leitores de todas as idades.', ambiente: 'biblioteca',
+        regra: o => /infantil|fabula/.test(o.estilo) },
+    { id: 'super-nintendo', nome: 'Super Nintendo', frase: 'Assopre o cartucho e aperte Start.', ambiente: 'locadora',
+        regra: o => formaDe(o.formato) === 'snes' },
+    { id: 'game-boy', nome: 'Game Boy', frase: 'Quatro pilhas e a viagem inteira pela frente.', ambiente: 'locadora',
+        regra: o => formaDe(o.formato) === 'gameboy' }
 ];
 
 // item com as chaves em minúsculas, como no acervo.html

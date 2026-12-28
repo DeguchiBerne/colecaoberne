@@ -34,7 +34,7 @@ function verificarQualidade(dados) {
         const total = String(item['VOLUMES (TOTAIS)'] ?? item.VOLUMES ?? '').trim();
         let totalNumerico = 0;
         if (!total) {
-            add('total', 'Volumes (Totais) vazio');
+            if (ambienteDe(item.FORMATO) !== 'locadora') add('total', 'Volumes (Totais) vazio'); // filme e jogo não têm volumes
         } else if (/^(único|unico|completo)$/i.test(total)) {
             totalNumerico = 0;
         } else if (/^\d+$/.test(total)) {
