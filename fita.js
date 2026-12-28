@@ -19,11 +19,12 @@ function htmlFita(item, frente, comVerso, classe = 'forma-' + formaDe(item.forma
     </span></span>`;
 }
 
-// Obra aberta: arrastar para os lados gira; clicar na peça ou no botão vira frente e verso
+// Obra aberta: arrastar para os lados gira; clicar na peça ou no botão vira frente e verso. Com imagem "#fita" (capas.json), o cartucho aparece embaixo da caixa.
 function montarFita(area, item, tamanho, frente) {
-    const url = fotoDa(item.codigo, item.titulo, 'verso');
+    const url = fotoDa(item.codigo, item.titulo, 'verso'), cartucho = fotoDa(item.codigo, item.titulo, 'fita');
     area.innerHTML = `<div class="fita-palco">${htmlFita(item, frente, true)}</div>
-        <button type="button" class="botao fita-virar"></button>`;
+        <button type="button" class="botao fita-virar"></button>
+        ${cartucho && `<img class="fita-cartucho" src="${esc(cartucho)}" alt="Cartucho de ${esc(item.titulo)}">`}`;
     area.dataset.verso = url;
     const fita = area.querySelector('.fita'), botao = area.querySelector('.fita-virar');
     const escala = Math.min(Math.min(innerWidth * 0.62, 270) / tamanho.largura, 340 / tamanho.altura);
