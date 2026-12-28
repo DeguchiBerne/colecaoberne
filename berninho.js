@@ -41,14 +41,14 @@ const FALAS_BERNINHO = {
         ]
     },
     admin: {
-        ola: 'Acesso liberado. Eu sou o Berninho, o administrador do sistema. Quer ajuda com o painel?',
+        ola: 'Acesso liberado. Eu sou o Berninho, o administrador. Quer ajuda com o painel?',
         menu: 'Sistema no ar. O que vamos resolver?',
-        chegada: 'Você entrou na sala de controle. Daqui dá para mexer em tudo, então vá com calma!',
+        chegada: 'Bem-vindo ao escritório! Daqui eu cuido da biblioteca, da banca e da locadora. Mexa com calma!',
         vazio: 'Nenhum registro encontrado. Confira o título e tente de novo.',
         fatos: [
             'Em 1947, a equipe do computador Mark II achou uma mariposa presa na máquina e colou o inseto no diário: "primeiro caso real de um bug encontrado".',
-            'Matrix chegou aos cinemas em 1999. Os óculos escuros eu peguei emprestados!',
-            'O código verde que cai na tela em Matrix foi feito com letras tiradas de livros de receita de sushi.',
+            'A primeira planilha para computador pessoal foi o VisiCalc, de 1979. Esta coleção também mora numa planilha!',
+            'O clipe que ajudava no Office 97 é meu parente distante. Prometo aparecer menos que ele!',
             'Faça um Backup JSON antes de uma mudança grande. Administrador prevenido dorme enrolado e tranquilo.'
         ]
     }
