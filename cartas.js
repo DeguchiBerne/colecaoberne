@@ -33,19 +33,16 @@
         consultarPrecos();
     }
 
-    // Preços: o servidor busca na LigaPokemon e na LigaMagic, uma edição de cada site a cada 10 minutos (Precos.gs)
-    const MINUTOS_POR_EDICAO = 10;
-    function mostrarPrecos({ faltam, total, fim, erros }) {
+    // Preços: aqui só entra o pedido; quem busca é o atalho do computador (ferramentas/atualizar-precos.js)
+    function mostrarPrecos({ fila, total, fim }) {
         $('precosArea').hidden = false;
-        const feitas = total - faltam;
-        $('precosAviso').textContent = (faltam ? `Atualizando os preços: ${feitas} de ${total} ${total === 1 ? 'edição' : 'edições'}. Pode fechar o painel.`
-            : fim ? `Preços atualizados em ${new Date(fim).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.` : '')
-            + (erros.length ? ` ${[...new Set(erros)].join(' ')}` : '');
+        $('precosAviso').textContent = fila.length ? `Pedido anotado: faltam ${fila.length} de ${total} ${total === 1 ? 'edição' : 'edições'}. Abra o atalho "Atualizar preços" no computador para buscar.`
+            : fim ? `Preços atualizados em ${new Date(fim).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.` : '';
     }
     async function consultarPrecos() {
         try {
             const andamento = await (await fetch(API_URL + '?precos=1')).json();
-            if (Array.isArray(andamento.erros)) mostrarPrecos(andamento); // o servidor antigo não tem: o botão nem aparece
+            if (Array.isArray(andamento.fila)) mostrarPrecos(andamento); // o servidor antigo não tem: o botão nem aparece
         } catch (e) { console.warn('Sem o andamento dos preços.', e); }
     }
     async function pedirPrecos() {
@@ -58,7 +55,6 @@
             const resposta = await postar({ acao: 'pedirPrecos', jogo, colecao, senha });
             if (!resposta.sucesso) { $('precosAviso').textContent = resposta.mensagem || resposta.erro || 'Não consegui pedir os preços.'; return; }
             mostrarPrecos(resposta.andamento);
-            $('precosAviso').textContent += ` Começa em até ${MINUTOS_POR_EDICAO} minutos.`;
         } catch (e) {
             console.error(e);
             $('precosAviso').textContent = 'Erro ao conectar com a API. Tente de novo.';

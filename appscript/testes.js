@@ -28,16 +28,11 @@ function montar() {
     const abas = { biblioteca: new Aba([[...CAB], obra('Batman', 1990, 10, '1', '4'), obra('Batman', 2010, 20, '1-2', '1-8'), obra('Groo', 1990, 5.5, 1, 1)]) };
     const ss = { getSheetByName: n => abas[n] || null, getSheets: () => Object.values(abas), insertSheet: n => (abas[n] = new Aba([])) };
     let uuid = 0;
-    const enviados = [], props = {}, gatilhos = [], visitas = [], paginas = {};
+    const enviados = [], props = {};
     const ctx = vm.createContext({
         processarUploadDrive: (b64, nome, tipo, titulo) => { enviados.push(titulo); return 'https://foto/' + enviados.length; },
         SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush() {} },
         PropertiesService: { getScriptProperties: () => ({ getProperty: n => n === 'SENHA_ADMIN' ? 'teste' : props[n] ?? null, setProperty: (n, v) => { props[n] = v; } }) },
-        ScriptApp: {
-            getProjectTriggers: () => [...gatilhos], deleteTrigger: g => gatilhos.splice(gatilhos.indexOf(g), 1),
-            newTrigger: nome => ({ timeBased() { return this; }, everyMinutes() { return this; }, create: () => gatilhos.push({ getHandlerFunction: () => nome }) })
-        },
-        UrlFetchApp: { fetch: url => { visitas.push(url); const html = paginas[Object.keys(paginas).find(k => url.includes(k))]; return { getResponseCode: () => html ? 200 : 403, getContentText: () => html || '' }; } },
         LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
         ContentService: { MimeType: {}, createTextOutput: t => ({ t, setMimeType() { return this; } }) },
         Utilities: { formatDate: () => '23/12/2026 10:00:00', getUuid: () => String(++uuid).padStart(8, '0') + '-resto' }, Session: { getScriptTimeZone: () => '' }
@@ -46,7 +41,7 @@ function montar() {
     const post = (d, senha = 'teste') => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ senha, ...d }) } }).t);
     const listar = () => post({ acao: 'listar' }).dados;
     const publica = parameter => JSON.parse(ctx.doGet({ parameter }).t);
-    return { abas, ctx, post, listar, publica, enviados, gatilhos, visitas, paginas };
+    return { abas, ctx, post, listar, publica, enviados };
 }
 
 let t = montar();
@@ -146,29 +141,27 @@ for (const errado of [{ anterior: 7, quantidade: 9 }, { linha: 4, anterior: 5 },
 assert.deepEqual(quantidades(), [3, 1, 5]);
 assert.equal(t.listar().length, 3); // a biblioteca não é tocada
 
-// Preços: o painel põe as edições na fila, o gatilho lê uma de cada site por vez e se apaga no fim
+// Preços: o painel põe as edições na fila; o computador manda os preços de uma por vez
 t = montar();
+assert.equal(t.post({ acao: 'pedirPrecos' }).sucesso, false); // sem a aba
 t.abas.cartas = new Aba([['JOGO', 'COLECAO', 'NOME', 'VALOR', 'LIGA'], ['Pokémon', 'Caos', 'Weedle', 9, 'pk/773/CRI/1'], ['Pokémon', 'Caos', 'Kakuna', 8, 'pk/773/CRI/002'], ['Pokémon', 'Caos', 'Sumida', 7, 'pk/773/CRI/99'],
     ['Pokémon', 'Delta', 'Heracross', 6, 'pk/826/DLR/1'], ['Magic', 'Mirage', 'Forest', 5, 'mg/266/mi/331b'], ['Magic', 'Rivals', 'Swamp', '', '']]);
 const valores = () => t.publica({ cartas: '1' }).slice(1).map(l => l[3]);
-const pagina = lista => `<script>var cardsjson = ${JSON.stringify(lista)}; var outra = [1];</script>`;
-Object.assign(t.paginas, { 'edid%3D773': pagina([{ sN: '001', nEN: 'a "]" b', p1a: '0.15' }, { sN: '002', p1a: '0.00' }]), 'edid%3D266': pagina([{ sN: '331b', p1a: '1.49' }]) });
+const caos = { acao: 'gravarPrecos', edicao: 'pk/773/CRI', precos: { 1: 0.15, 2: 0, 3: 4 } };
 assert.equal(t.post({ acao: 'pedirPrecos' }, 'errada').sucesso, false);
 assert.equal(t.post({ acao: 'pedirPrecos', jogo: 'Magic', colecao: 'Rivals' }).sucesso, false); // sem código
-assert.equal(t.gatilhos.length, 0);
-assert.deepEqual(t.post({ acao: 'pedirPrecos', jogo: 'Pokémon', colecao: 'Caos' }).andamento, { faltam: 1, total: 1, fim: '', erros: [] });
+assert.deepEqual(t.post({ acao: 'pedirPrecos', jogo: 'Pokémon', colecao: 'Caos' }).andamento, { fila: ['pk/773/CRI'], total: 1, fim: '' });
 assert.equal(t.post({ acao: 'pedirPrecos' }).andamento.total, 3); // soma ao pedido que já esperava
-assert.equal(t.gatilhos.length, 1);
-t.ctx.atualizarPrecos();
-assert.equal(t.visitas.length, 2);
-assert.deepEqual(valores(), [0.15, '', 7, 6, 1.49, '']);
-assert.equal(t.publica({ precos: '1' }).faltam, 1);
-t.ctx.atualizarPrecos(); // a segunda edição de Pokémon é recusada: para, avisa e não mexe nos valores
-assert.deepEqual(valores(), [0.15, '', 7, 6, 1.49, '']);
-const fim = t.publica({ precos: '1' });
-assert.ok(fim.faltam === 0 && fim.fim && fim.erros[0].includes('LigaPokemon'));
-assert.equal(t.gatilhos.length, 0);
-assert.deepEqual(t.post({ acao: 'pedirPrecos', jogo: 'Magic' }).andamento, { faltam: 1, total: 1, fim: '', erros: [] }); // pedido novo começa do zero
+assert.equal(t.post(caos, 'errada').sucesso, false);
+for (const precos of [{}, { 1: '=1+1' }, { 1: -1 }, undefined]) assert.equal(t.post({ ...caos, precos }).sucesso, false);
+assert.deepEqual(valores(), [9, 8, 7, 6, 5, '']);
+assert.equal(t.post(caos).gravadas, 2);
+assert.deepEqual(valores(), [0.15, '', 7, 6, 5, '']);
+assert.deepEqual(t.publica({ precos: '1' }), { fila: ['pk/826/DLR', 'mg/266/mi'], total: 3, fim: '' });
+t.post({ acao: 'gravarPrecos', edicao: 'mg/266/mi', precos: { '331b': 1.49 } });
+assert.ok(t.post({ acao: 'gravarPrecos', edicao: 'pk/826/DLR', precos: { 1: 2 } }).andamento.fim);
+assert.deepEqual(valores(), [0.15, '', 7, 2, 1.49, '']);
+assert.deepEqual(t.post({ acao: 'pedirPrecos', jogo: 'Magic' }).andamento, { fila: ['mg/266/mi'], total: 1, fim: '' }); // pedido novo começa do zero
 
 // Capa de duas edições com o mesmo título vai para arquivos diferentes
 t = montar();
