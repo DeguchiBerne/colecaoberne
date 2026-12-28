@@ -24,7 +24,7 @@ function montarFita(area, item, tamanho, frente) {
     const url = fotoDa(item.codigo, item.titulo, 'verso'), cartucho = fotoDa(item.codigo, item.titulo, 'fita');
     area.innerHTML = `<div class="fita-palco">${htmlFita(item, frente, true)}</div>
         <button type="button" class="botao fita-virar"></button>
-        ${cartucho && `<img class="fita-cartucho forma-${formaDe(item.formato)}" src="${esc(cartucho)}" alt="Cartucho de ${esc(item.titulo)}">`}`;
+        ${cartucho && `<img class="fita-cartucho" src="${esc(cartucho)}" alt="Cartucho de ${esc(item.titulo)}">`}`;
     area.dataset.verso = url;
     const fita = area.querySelector('.fita'), botao = area.querySelector('.fita-virar');
     const escala = Math.min(Math.min(innerWidth * 0.62, 270) / tamanho.largura, 340 / tamanho.altura);
