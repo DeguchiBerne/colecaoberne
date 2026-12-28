@@ -22,7 +22,7 @@ function htmlFita(item, frente, comVerso) {
 // Obra aberta: arrastar para os lados gira; clicar na peça ou no botão vira frente e verso
 function montarFita(area, item, tamanho, frente) {
     const url = fotoDa(item.codigo, item.titulo, 'verso');
-    area.innerHTML = `${seloCapa(item.capa)}<div class="fita-palco">${htmlFita(item, frente, true)}</div>
+    area.innerHTML = `<div class="fita-palco">${htmlFita(item, frente, true)}</div>
         <button type="button" class="botao fita-virar"></button>`;
     area.dataset.verso = url;
     const fita = area.querySelector('.fita'), botao = area.querySelector('.fita-virar');
@@ -35,8 +35,8 @@ function montarFita(area, item, tamanho, frente) {
         giro = graus;
         fita.style.setProperty('--giro', giro + 'deg');
         botao.textContent = noVerso() ? 'Ver a frente' : 'Ver o verso';
-        const selo = area.firstElementChild;
-        if (selo !== fita.parentElement) selo.style.visibility = noVerso() ? 'hidden' : ''; // o selo fala da foto da frente
+        area.querySelector(':scope > span')?.remove();
+        area.insertAdjacentHTML('afterbegin', seloCapa(noVerso() && url || item.capa)); // diz de quem é a foto do lado à vista
     };
     const virar = () => girar(Math.round((giro - 25) / 180) * 180 + 205);
     botao.addEventListener('click', virar);

@@ -217,9 +217,25 @@ button.painel:hover { filter: brightness(1.25); }
     background-position: center;
     background-image: var(--curva);
     box-shadow: 3px 0 5px rgba(0, 0, 0, 0.55), 0 5px 5px -1px rgba(0, 0, 0, 0.8);
-    transition: translate 0.2s ease;
+    --vista: translateY(-160px) perspective(420px) translateY(160px); /* olhar na altura do topo, para ver o corte das páginas */
+    transform: var(--vista) rotateX(0deg);
+    transform-origin: bottom;
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease;
 }
-.lombada:hover, .lombada:focus-visible { translate: 0 -10px; z-index: 6; }
+/* Como se alguém puxasse o livro pelo topo da lombada: ele inclina para a frente e treme até parar */
+.lombada:hover, .lombada:focus-visible { z-index: 6; transform: var(--vista) rotateX(-21deg); animation: puxar 0.65s ease-out; }
+@keyframes puxar {
+    0% { transform: var(--vista) rotateX(0deg); }
+    40% { transform: var(--vista) rotateX(-25deg); }
+    52% { transform: var(--vista) rotateX(-18deg) rotateZ(-1.3deg); }
+    64% { transform: var(--vista) rotateX(-23deg) rotateZ(1.1deg); }
+    76% { transform: var(--vista) rotateX(-20deg) rotateZ(-0.7deg); }
+    88% { transform: var(--vista) rotateX(-21.5deg) rotateZ(0.4deg); }
+    100% { transform: var(--vista) rotateX(-21deg); }
+}
+/* Corte das páginas, deitado atrás do topo: só aparece com o livro inclinado */
+.lombada-livro::after, .lombada-gibi::after { content: ''; position: absolute; inset: auto 0 100%; height: 90px; transform: rotateX(90deg); transform-origin: bottom; background: linear-gradient(90deg, rgba(0, 0, 0, 0.75) 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, 0.75) calc(100% - 2px)), linear-gradient(transparent, rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #efe4c6 0 1px, #cdbd94 1px 2px); }
 .lombada:focus-visible, .exposta:focus-visible, .album-espaco:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
 .lombada-titulo {
     writing-mode: vertical-rl;
@@ -394,7 +410,7 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 @media (orientation: landscape) and (max-width: 1100px) { .porta { background: linear-gradient(transparent 40%, rgba(10, 6, 14, 0.85)); } }
 @media (orientation: landscape) and (max-height: 500px) { .porta { padding-bottom: 3rem; } }
 @media (prefers-reduced-motion: reduce) {
-    .porta::before, .porta > *, .botao, .lombada, .exposta-frente, .fita-corpo { transition: none; }
+    .porta::before, .porta > *, .botao, .lombada, .lombada:hover, .lombada:focus-visible, .exposta-frente, .fita-corpo { transition: none; animation: none; }
     .porta:hover > *, .porta:focus-visible > * { transform: none; }
 }
 
