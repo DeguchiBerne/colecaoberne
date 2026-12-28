@@ -13,8 +13,9 @@ const cartas = f.lerCartas([['NOME', 'JOGO', 'COLEÇÃO', 'NUMERO', 'QUANTIDADE'
     ['Weedle', 'Pokémon', 'Caos', 1, 5, 'https://a/high.webp'], ['Kakuna', 'Pokémon', 'Caos', 2, '', 'javascript:alert(1)'],
     ...Array.from({ length: 10 }, (_, i) => ['Carta ' + i, 'Magic', 'Mirage', i, 1, '']), ['', '', '', '', '', '']]);
 assert.strictEqual(cartas.length, 12);
-igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, imagem: 'https://a/high.webp' });
+igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, valor: 0, imagem: 'https://a/high.webp' });
 assert.strictEqual(cartas[1].imagem, '');
+igual(f.lerCartas([['JOGO', 'NOME', 'VALOR'], ['Magic', 'A', 1.5], ['Magic', 'B', ''], ['Magic', 'C', '#N/A']]).map(c => c.valor), [1.5, 0, 0]);
 igual(f.contarCartas(cartas.slice(0, 2)), { distintas: 1, copias: 5, total: 2, temFaltantes: true });
 const folhas = lista => f.emFolhas(lista).map(p => [p.colecoes.join('+'), p.cartas.length]);
 igual(folhas(cartas), [['Caos', 2], ['Mirage', 9], ['Mirage', 1]]);

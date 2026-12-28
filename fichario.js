@@ -20,6 +20,7 @@ function lerCartas(linhas) {
         numero: String(linha[coluna.numero] ?? '').trim(),
         nome: String(linha[coluna.nome] ?? '').trim(),
         quantidade: Math.max(0, parseInt(linha[coluna.quantidade], 10) || 0),
+        valor: Math.max(0, Number(linha[coluna.valor]) || 0), // menor preço à venda, em reais, por cópia; 0 = sem cotação
         imagem: /^https:\/\//.test(linha[coluna.imagem]) ? String(linha[coluna.imagem]) : ''
     })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
 }
@@ -48,6 +49,8 @@ function emFolhas(cartas) {
     }));
     return folhas;
 }
+
+const emReais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 // Imagem menor, para os bolsos
 const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/');
@@ -157,7 +160,8 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], ['Cópias', c.quantidade || 'Ainda falta']].filter(([, v]) => v);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
+        $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
         gravarEstado();

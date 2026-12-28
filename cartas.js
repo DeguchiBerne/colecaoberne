@@ -1,5 +1,5 @@
 // Cartas do painel admin: muda as quantidades da aba "cartas". As mudanças se juntam na tela e vão todas de uma vez.
-// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, porColecao, cartaPequena).
+// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, porColecao, cartaPequena, emReais).
 
 (function painelCartas() {
     const POR_VEZ = 48, MAXIMO = 999; // MAXIMO também está em Planilha.gs (salvarCartas)
@@ -26,6 +26,8 @@
         $('cartasJogo').innerHTML = '<option value="">Todos os jogos</option>' + [...new Set(lista.map(c => c.jogo))].map(j => `<option>${esc(j)}</option>`).join('');
         $('cartasJogo').value = lista.some(c => c.jogo === jogo) ? jogo : '';
         listarColecoes($('cartasColecao').value);
+        const minhas = lista.filter(c => c.quantidade), semValor = minhas.filter(c => !c.valor).length;
+        $('cartasValor').textContent = minhas.length === semValor ? '' : `Valor de mercado das minhas cartas: a partir de ${emReais(minhas.reduce((n, c) => n + c.quantidade * c.valor, 0))}${semValor ? ` (${semValor} sem cotação)` : ''}`;
         $('cartasArea').hidden = false;
         desenhar();
     }
@@ -43,7 +45,7 @@
         $('cartasAviso').textContent = achadas.length ? `${achadas.length} ${achadas.length === 1 ? 'carta' : 'cartas'}` : 'Nenhuma carta com essa busca.';
         $('cartasLista').innerHTML = achadas.slice(0, quantas).map(c => `<li data-linha="${c.linha}" class="${mudancas.has(c.linha) ? 'mudou' : ''}">
             ${c.imagem ? `<img src="${esc(cartaPequena(c.imagem))}" alt="" loading="lazy">` : '<span class="sem-imagem"></span>'}
-            <div><b>${esc(c.nome)}</b><small>${esc(c.colecao)}${c.numero ? ` · nº ${esc(c.numero)}` : ''}</small>
+            <div><b>${esc(c.nome)}</b><small>${esc(c.colecao)}${c.numero ? ` · nº ${esc(c.numero)}` : ''}${c.valor ? ` · ${emReais(c.valor)}` : ''}</small>
             <span class="contador"><button type="button" class="botao" data-soma="-1" aria-label="Tirar uma: ${esc(c.nome)}">−</button>
             <input type="number" inputmode="numeric" min="0" max="${MAXIMO}" value="${quantidadeDaCarta(c)}" aria-label="Quantidade de ${esc(c.nome)}">
             <button type="button" class="botao" data-soma="1" aria-label="Somar uma: ${esc(c.nome)}">+</button></span></div></li>`).join('');

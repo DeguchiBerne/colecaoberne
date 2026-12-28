@@ -1,8 +1,10 @@
 /* Os quatro visuais do site: biblioteca antiga (livros), banca de jornal (quadrinhos), locadora dos anos 90 (filmes e jogos) e salão de cartas (TCG).
    A classe tema-* vale para a página (no body) ou só para um pedaço (cartão, janela de detalhes). */
-/* Caligrafia da biblioteca e neon da locadora (licença livre OFL). size-adjust: a Sacramento é miúda. */
+/* Caligrafia da biblioteca, neon da locadora e as duas letras do TCG (licença livre OFL). size-adjust: a Sacramento é miúda. */
 @font-face { font-family: Charm; font-weight: 700; font-display: swap; src: url('fontes/charm.woff2') format('woff2'); }
 @font-face { font-family: Sacramento; font-display: swap; size-adjust: 145%; ascent-override: 72%; descent-override: 30%; src: url('fontes/sacramento.woff2') format('woff2'); }
+@font-face { font-family: 'Luckiest Guy'; font-display: swap; src: url('fontes/luckiest-guy.woff2') format('woff2'); }
+@font-face { font-family: Metamorphous; font-display: swap; src: url('fontes/metamorphous.woff2') format('woff2'); }
 
 .tema-biblioteca {
     --fonte-titulo: Charm, 'Palatino Linotype', Georgia, serif;
@@ -62,10 +64,10 @@
 }
 
 .tema-tcg {
-    --fonte-titulo: 'Copperplate Gothic Bold', Copperplate, 'Palatino Linotype', Georgia, serif;
+    --fonte-titulo: 'Luckiest Guy', 'Arial Black', sans-serif;
     --fonte-botao: 'Trebuchet MS', Verdana, sans-serif;
     --titulo: #ffe08a;
-    --sombra-titulo: 0 2px 0 #3b1f66, 0 0 3px #0b1030, 0 4px 14px #000;
+    --sombra-titulo: 0 0.08em 0.12em rgba(0, 0, 0, 0.6);
     --painel: linear-gradient(rgba(24, 36, 88, 0.94), rgba(13, 18, 48, 0.96));
     --borda: #d9a93f;
     --botao: linear-gradient(#3b5bb5, #24387c);
@@ -113,6 +115,10 @@ body.tema-tcg {
 .tema-biblioteca .titulo, .titulo.tema-biblioteca { font-weight: 700; }
 /* Tubo de neon: letras emendadas (sem espaço entre elas nem maiúsculas) e traço um pouco mais grosso */
 .tema-locadora .titulo, .tema-locadora .letreiro, .tema-locadora .exposta-titulo, #modalBoxContainer.tema-locadora .titulo-obra { letter-spacing: 0; text-transform: none; font-weight: 400; -webkit-text-stroke: 0.022em currentColor; }
+
+/* TCG: letra gorda com contorno azul, como a do Pokémon; nos outros jogos, a medieval, como a do Magic */
+.tema-tcg .titulo { font-weight: 400; letter-spacing: 0.04em; color: #ffcb05; -webkit-text-stroke: 0.17em #2a55b0; paint-order: stroke fill; }
+.tema-tcg [data-jogo]:not([data-jogo="Pokémon"]) .titulo { font-family: Metamorphous, 'Palatino Linotype', Georgia, serif; letter-spacing: 0.02em; color: #f3d9a0; -webkit-text-stroke: 0; text-shadow: 0 2px 0 #7a3b10, 0 3px 6px #000; }
 
 .painel {
     background: var(--painel);
@@ -557,5 +563,7 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
     .sala-jogo { padding: 8px 4px; font-size: 0.7rem; }
     .sala-jogo .titulo { font-size: 1rem; }
     .sala-jogo > span:not(.titulo) { display: none; }
+    .carta-aberta dl > div { padding: 4px 0; } /* cabe na tela sem rolar */
+    .carta-aberta h2 { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .bolso img { transition: none; } .bolso:hover img { transform: none; } }
