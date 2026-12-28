@@ -1,10 +1,14 @@
 /* Os três visuais do site: biblioteca antiga (livros), banca de jornal (quadrinhos) e locadora dos anos 90 (filmes e jogos).
    A classe tema-* vale para a página (no body) ou só para um pedaço (cartão, janela de detalhes). */
+/* Caligrafia da biblioteca e neon da locadora (licença livre OFL). size-adjust: a Sacramento é miúda. */
+@font-face { font-family: Charm; font-weight: 700; font-display: swap; src: url('fontes/charm.woff2') format('woff2'); }
+@font-face { font-family: Sacramento; font-display: swap; size-adjust: 145%; ascent-override: 72%; descent-override: 30%; src: url('fontes/sacramento.woff2') format('woff2'); }
+
 .tema-biblioteca {
-    --fonte-titulo: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --fonte-titulo: Charm, 'Palatino Linotype', Georgia, serif;
     --fonte-botao: Georgia, serif;
-    --titulo: #f3d48a;
-    --sombra-titulo: 0 2px 0 #3a1d08, 0 4px 14px #000;
+    --titulo: #ffdf94;
+    --sombra-titulo: 0 2px 0 #3a1d08, 0 0 3px #1a0b03, 0 4px 14px #000;
     --painel: linear-gradient(rgba(38, 20, 9, 0.93), rgba(24, 12, 5, 0.95));
     --borda: #8a6230;
     --botao: linear-gradient(#5b2a17, #3b180c);
@@ -39,10 +43,10 @@
 }
 
 .tema-locadora {
-    --fonte-titulo: 'Arial Black', 'Franklin Gothic Heavy', Impact, sans-serif;
+    --fonte-titulo: Sacramento, 'Segoe Script', cursive;
     --fonte-botao: 'Trebuchet MS', Verdana, sans-serif;
-    --titulo: #ffe14d;
-    --sombra-titulo: 2px 2px 0 #d3127e, 4px 4px 0 #12082b, 0 0 22px rgba(255, 45, 160, 0.6);
+    --titulo: #ffd6cf; /* miolo claro do tubo; o vermelho vem do brilho */
+    --sombra-titulo: 0 0 2px #ff3b30, 0 0 5px #ff2018, 0 0 12px #ff1510, 0 0 26px #e00, 0 0 48px rgba(200, 0, 0, 0.8), 0 3px 4px #000;
     --painel: linear-gradient(rgba(23, 13, 48, 0.93), rgba(12, 8, 30, 0.95));
     --borda: #19b9d6;
     --botao: #b3126c;
@@ -85,6 +89,9 @@ body.tema-locadora {
     text-shadow: var(--sombra-titulo);
     letter-spacing: 0.02em;
 }
+.tema-biblioteca .titulo, .titulo.tema-biblioteca { font-weight: 700; }
+/* Tubo de neon: letras emendadas (sem espaço entre elas nem maiúsculas) e traço um pouco mais grosso */
+.tema-locadora .titulo, .tema-locadora .letreiro, .tema-locadora .exposta-titulo, #modalBoxContainer.tema-locadora .titulo-obra { letter-spacing: 0; text-transform: none; font-weight: 400; -webkit-text-stroke: 0.022em currentColor; }
 
 .painel {
     background: var(--painel);
@@ -135,7 +142,7 @@ button.painel:hover { filter: brightness(1.25); }
     background-image: radial-gradient(var(--papel-ponto) 0.9px, transparent 1px);
     background-size: 12px 12px;
 }
-.titulo-obra { font-family: Georgia, serif; border-bottom: 1px solid rgba(120, 53, 15, 0.3); padding-bottom: 0.5rem; }
+.titulo-obra { font-family: Charm, Georgia, serif; border-bottom: 1px solid rgba(120, 53, 15, 0.3); padding-bottom: 0.5rem; }
 #modalBoxContainer.tema-banca .titulo-obra {
     font-family: var(--fonte-titulo);
     font-weight: 400;
@@ -177,13 +184,15 @@ button.painel:hover { filter: brightness(1.25); }
     color: #8c1722;
     text-shadow: 2px 2px 0 rgba(60, 30, 10, 0.25);
 }
+body.tema-locadora #salas > .titulo { width: fit-content; max-width: 100%; margin-inline: auto; padding: 0.3rem 1.4rem; font-size: 1.75rem; line-height: 1.25; background: rgba(18, 8, 38, 0.88); border-radius: 999px; }
+body.tema-locadora #stat-total { padding-top: 0.6rem; line-height: 1.2; } /* o algarismo sobe além da linha */
 .tema-locadora .movel-topo { container-type: inline-size; aspect-ratio: 1280 / 248; background-image: url('moveis/locadora-topo.jpg'); }
-.tema-locadora .letreiro { position: absolute; inset: 15% 15% 17% 25%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--fonte-titulo); font-size: 4.4cqw; /* acompanha a placa */ white-space: nowrap; line-height: 1; text-transform: uppercase; color: #ffe14d; text-shadow: 0 0 6px #ff2da0, 0 0 18px #ff2da0; }
+.tema-locadora .letreiro { position: absolute; inset: 15% 15% 17% 25%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--fonte-titulo); font-size: 6.4cqw; /* acompanha a placa */ white-space: nowrap; line-height: 1; color: var(--titulo); text-shadow: var(--sombra-titulo); }
 .tema-locadora .prateleira { height: 232px; padding: 0 6% 26px; background-image: url('moveis/locadora-prateleira.jpg'); }
 .tema-locadora .movel-base { aspect-ratio: 1280 / 114; min-height: 40px; background-image: url('moveis/locadora-base.jpg'); }
 .tema-locadora .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
 .tema-locadora .alavanca-lateral:hover:not(:disabled) { background: #d3127e; }
-#modalBoxContainer.tema-locadora .titulo-obra { font-family: var(--fonte-titulo); background: #ffd91a; border: 3px solid #12082b; box-shadow: 4px 4px 0 #b3126c; padding: 0.4rem 0.7rem; }
+#modalBoxContainer.tema-locadora .titulo-obra { font-family: var(--fonte-titulo); font-size: 1.75rem; line-height: 1.35; color: var(--titulo); text-shadow: var(--sombra-titulo); background: #150a26; border: 2px solid #3a1a4a; border-radius: 10px; padding: 0.5rem 0.9rem; }
 
 /* A barra de latão passa na frente das revistas */
 .tema-banca .prateleira::after {
@@ -217,24 +226,24 @@ button.painel:hover { filter: brightness(1.25); }
     background-position: center;
     background-image: var(--curva);
     box-shadow: 3px 0 5px rgba(0, 0, 0, 0.55), 0 5px 5px -1px rgba(0, 0, 0, 0.8);
-    --vista: translateY(-160px) perspective(420px) translateY(160px); /* olhar na altura do topo, para ver o corte das páginas */
+    --vista: translateY(-215px) perspective(420px) translateY(215px); /* olhar acima do topo, para ver o corte das páginas */
     transform: var(--vista) rotateX(0deg);
     transform-origin: bottom;
     transform-style: preserve-3d;
-    transition: transform 0.25s ease;
+    transition: transform 0.5s ease;
 }
 /* Como se alguém puxasse o livro pelo topo da lombada: ele inclina para a frente e treme até parar */
-.lombada:hover, .lombada:focus-visible { z-index: 6; transform: var(--vista) rotateX(-21deg); animation: puxar 0.65s ease-out; }
+.lombada:hover, .lombada:focus-visible { z-index: 6; transform: var(--vista) rotateX(-18deg); animation: puxar 1.3s ease-in-out; }
 @keyframes puxar {
     0% { transform: var(--vista) rotateX(0deg); }
-    40% { transform: var(--vista) rotateX(-25deg); }
-    52% { transform: var(--vista) rotateX(-18deg) rotateZ(-1.3deg); }
-    64% { transform: var(--vista) rotateX(-23deg) rotateZ(1.1deg); }
-    76% { transform: var(--vista) rotateX(-20deg) rotateZ(-0.7deg); }
-    88% { transform: var(--vista) rotateX(-21.5deg) rotateZ(0.4deg); }
-    100% { transform: var(--vista) rotateX(-21deg); }
+    50% { transform: var(--vista) rotateX(-19.5deg); }
+    64% { transform: var(--vista) rotateX(-17.2deg) rotateZ(-0.6deg); }
+    78% { transform: var(--vista) rotateX(-18.6deg) rotateZ(0.4deg); }
+    90% { transform: var(--vista) rotateX(-17.8deg) rotateZ(-0.2deg); }
+    100% { transform: var(--vista) rotateX(-18deg); }
 }
 /* Corte das páginas, deitado atrás do topo: só aparece com o livro inclinado */
+.lombada-box::after { content: ''; position: absolute; inset: auto -12px 100% -3px; margin-bottom: 3px; height: 90px; transform: rotateX(90deg); transform-origin: bottom; background: linear-gradient(#0c0712, #3a2c46); }
 .lombada-livro::after, .lombada-gibi::after { content: ''; position: absolute; inset: auto 0 100%; height: 90px; transform: rotateX(90deg); transform-origin: bottom; background: linear-gradient(90deg, rgba(0, 0, 0, 0.75) 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, 0.75) calc(100% - 2px)), linear-gradient(transparent, rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #efe4c6 0 1px, #cdbd94 1px 2px); }
 .lombada:focus-visible, .exposta:focus-visible, .album-espaco:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
 .lombada-titulo {
@@ -264,7 +273,7 @@ button.painel:hover { filter: brightness(1.25); }
     -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.45), #000 30%, rgba(0, 0, 0, 0.35));
     mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.45), #000 30%, rgba(0, 0, 0, 0.35));
 }
-.lombada-livro .lombada-titulo { color: #f8e2ae; background: rgba(18, 8, 3, 0.62); border: solid rgba(232, 198, 117, 0.75); border-width: 1px 0; }
+.lombada-livro .lombada-titulo { max-width: 100%; white-space: normal; text-align: center; font-size: var(--letra); line-height: 1.15; color: #f8e2ae; background: rgba(18, 8, 3, 0.62); border: solid rgba(232, 198, 117, 0.75); border-width: 1px 0; }
 
 /* Gibi: papel brilhante, fino, com a tarja da editora em cima */
 .lombada-gibi { border-radius: 2px; }
@@ -302,14 +311,8 @@ button.painel:hover { filter: brightness(1.25); }
 /* Obras de frente */
 .exposta { position: relative; flex: none; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0 6px; }
 .prateleira-capas.prateleira-cheia { justify-content: space-between; }
-.exposta-frente { position: relative; overflow: hidden; display: block; width: 100%; background: #111; box-shadow: 0 6px 6px -2px #000, 4px 2px 8px rgba(0, 0, 0, 0.65); transition: translate 0.2s ease; }
-.exposta:hover .exposta-frente, .exposta:focus-visible .exposta-frente { translate: 0 -10px; }
-.exposta-frente img { position: absolute; max-width: none; object-fit: fill; }
-.exposta-frente::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.22) 5%, transparent 12%, transparent 60%, rgba(255, 255, 255, 0.12) 75%, transparent); }
 .exposta-titulo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; overflow: hidden; font-family: var(--fonte-titulo); font-size: 14px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
-.exposta-pilha { box-shadow: 2px -2px 0 #e9e4d6, 3px -3px 0 #555, 5px -5px 0 #e9e4d6, 6px -6px 0 #555, 0 6px 6px -2px #000; }
-.exposta-box { outline: 3px solid #1a1020; border-right: 8px solid #0c0712; box-shadow: inset 0 0 0 2px var(--titulo), 0 8px 8px -2px #000; }
-/* Filmes e jogos em 3D (fita.js): --l largura, --a altura, --p fundura, --giro para os lados */
+/* Obras de frente em 3D (fita.js): --l largura, --a altura, --p fundura, --giro para os lados */
 .fita { --giro: 25deg; --plastico: #17181f; display: block; flex: none; width: var(--l); height: var(--a); perspective: 900px; }
 .fita-corpo { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-9deg) rotateY(var(--giro)); transition: transform 0.5s ease; }
 .fita-face { position: absolute; display: block; overflow: hidden; backface-visibility: hidden; background: var(--plastico); }
@@ -327,7 +330,25 @@ button.painel:hover { filter: brightness(1.25); }
 .fita-ficha small { letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
 .forma-bluray { --plastico: #1668c7; }
 .exposta .fita { filter: drop-shadow(3px 6px 3px rgba(0, 0, 0, 0.7)); }
-.exposta:hover .fita, .exposta:focus-visible .fita { --giro: -12deg; }
+.exposta .fita-corpo { transform-origin: bottom; }
+/* O mesmo puxão das lombadas */
+.exposta:hover .fita-corpo, .exposta:focus-visible .fita-corpo { transform: rotateX(-22deg) rotateY(var(--giro)); animation: puxar-capa 1.3s ease-in-out; }
+@keyframes puxar-capa {
+    0% { transform: rotateX(-9deg) rotateY(var(--giro)); }
+    50% { transform: rotateX(-23.5deg) rotateY(var(--giro)); }
+    64% { transform: rotateX(-21.2deg) rotateZ(-0.6deg) rotateY(var(--giro)); }
+    78% { transform: rotateX(-22.6deg) rotateZ(0.4deg) rotateY(var(--giro)); }
+    90% { transform: rotateX(-21.8deg) rotateZ(-0.2deg) rotateY(var(--giro)); }
+    100% { transform: rotateX(-22deg) rotateY(var(--giro)); }
+}
+/* Livros e revistas: miolo de papel no topo e vinco na capa. Box: caixa escura. */
+.fita-papel, .fita-box { --giro: 20deg; }
+.fita-papel .fita-frente img, .fita-box .fita-frente img { object-fit: fill; }
+.fita-papel .fita-frente::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.4), rgba(255, 255, 255, 0.2) 5%, transparent 12%, transparent 60%, rgba(255, 255, 255, 0.12) 75%, transparent); }
+.fita-papel .fita-topo { background: linear-gradient(rgba(0, 0, 0, 0.3), transparent 60%), repeating-linear-gradient(#efe4c6 0 1px, #cdbd94 1px 2px); filter: none; }
+.fita-gibi .fita-esquerda span { display: none; } /* fina demais para o título */
+.fita-box { --plastico: #1a1020; }
+.fita-box .fita-frente { box-shadow: inset 0 0 0 2px var(--titulo); }
 /* Obra aberta */
 .fita-palco { display: flex; justify-content: center; padding: 24px 16px; }
 .fita-palco .fita { cursor: grab; touch-action: pan-y; user-select: none; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.7)); }
@@ -410,7 +431,7 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 @media (orientation: landscape) and (max-width: 1100px) { .porta { background: linear-gradient(transparent 40%, rgba(10, 6, 14, 0.85)); } }
 @media (orientation: landscape) and (max-height: 500px) { .porta { padding-bottom: 3rem; } }
 @media (prefers-reduced-motion: reduce) {
-    .porta::before, .porta > *, .botao, .lombada, .lombada:hover, .lombada:focus-visible, .exposta-frente, .fita-corpo { transition: none; animation: none; }
+    .porta::before, .porta > *, .botao, .lombada, .lombada:hover, .lombada:focus-visible, .fita-corpo, .exposta:hover .fita-corpo, .exposta:focus-visible .fita-corpo { transition: none; animation: none; }
     .porta:hover > *, .porta:focus-visible > * { transform: none; }
 }
 

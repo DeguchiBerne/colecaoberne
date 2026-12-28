@@ -13,6 +13,7 @@
     <script src="recortes.js"></script>
     <script src="colecoes.js"></script>
     <script src="fita.js"></script>
+    <script src="paginas.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="temas.css">
@@ -526,6 +527,25 @@
             return { altura: Math.round(largura / p), largura: Math.round(largura) };
         }
 
+        // Grossura do livro pelo número de páginas, com um mínimo que ainda deixa ler o título
+        const grossuraDe = item => Math.round(Math.min(64, Math.max(28, 20 + (PAGINAS[String(item.titulo).trim()] || 250) * 0.055)));
+        // Maior letra com que o título inteiro cabe na lombada, quebrado em quantas linhas a grossura permitir
+        const regua = document.createElement('canvas').getContext('2d');
+        function letraDaLombada(titulo, fonte, grossura, altura) {
+            const palavras = titulo.split(/\s+|(?<=-)/), espaco = altura * 0.66 - 14; // 0.66 e 14: altura e respiro de .lombada-titulo
+            for (let letra = 15; letra > 7.5; letra -= 0.5) {
+                regua.font = `700 ${letra}px ${fonte}`;
+                let linhas = 1, linha = '';
+                for (const p of palavras) {
+                    const junto = linha ? linha + ' ' + p : p;
+                    if (linha && regua.measureText(junto).width > espaco) { linhas++; linha = p; } else linha = junto;
+                    if (regua.measureText(p).width > espaco) linhas = Infinity;
+                }
+                if (linhas * letra * 1.15 <= grossura - 3) return letra;
+            }
+            return 7.5;
+        }
+
         // Obra em pé, de lombada. Coleção grande vira box.
         function criarLombada(item, i) {
             const qtd = edicoesDe(item);
@@ -536,6 +556,7 @@
             const cor = corDaLombada(seed, item);
             const comArte = temCapa(item) && !(box && (item.volumes || [item]).some(ehErotico));
 
+            const fonte = livro ? 'Charm, Georgia, serif' : fontesDisponiveis[seed % fontesDisponiveis.length];
             const lombada = document.createElement('div');
             lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
             lombada.style.backgroundColor = cor;
@@ -548,9 +569,10 @@
             const obra = { el: lombada };
             const ajustar = () => {
                 const t = tamanhoDe(item);
-                const largura = box ? t.largura + 15 : livro ? 32 + (seed % 5) * 3 : Math.min(26 + (qtd - 1) * 5, 70); // 15 e 6: bordas do box
+                const largura = box ? t.largura + 15 : livro ? grossuraDe(item) : Math.min(26 + (qtd - 1) * 5, 70); // 15 e 6: bordas do box
                 lombada.style.height = t.altura + (box ? 6 : 0) + 'px';
                 lombada.style.width = largura + 'px';
+                if (livro && !box) lombada.style.setProperty('--letra', letraDaLombada(String(item.titulo), fonte, largura, t.altura) + 'px');
                 obra.largura = largura + (box ? 6 : 0);
             };
             ajustar();
@@ -567,7 +589,6 @@
                 lombada.focus({ preventScroll: true });
                 abrirModalLivro(item, item.capa, cor);
             });
-            const fonte = livro ? 'Georgia, serif' : fontesDisponiveis[seed % fontesDisponiveis.length];
             lombada.innerHTML = box
                 ? `${seloEdicoes(qtd)}<span class="box-titulo">${esc(item.titulo)}</span>`
                 : `<span class="lombada-titulo" style="font-family:${fonte}">${esc(item.titulo)}</span>${volumes && volumes.length < 5 ? `<span class="lombada-numero">${esc(volumes)}</span>` : ''}`;
@@ -589,17 +610,19 @@
                 ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy" style="${estiloRecorte(recorteDe(item))}"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
                 : soTitulo;
             const forma = formaDe(item.formato);
-            capa.innerHTML = (forma ? htmlFita(item, frente) : `<span class="exposta-frente ${ehBox(item) ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${frente}${seloEdicoes(qtd)}</span>`) + `<span class="etiqueta">${esc(item.titulo)}</span>`;
+            const box = ehBox(item);
+            const fundura = forma ? undefined : box ? 34 : ehLivro(item) ? Math.round(grossuraDe(item) * 0.55) : Math.min(4 + qtd * 2, 24); // revistas da coleção empilhadas
+            capa.innerHTML = htmlFita(item, frente + (forma ? '' : seloEdicoes(qtd)), false, forma ? undefined : box ? 'fita-box' : ehLivro(item) ? 'fita-papel' : 'fita-papel fita-gibi') + `<span class="etiqueta">${esc(item.titulo)}</span>`;
             capa.querySelector('img')?.addEventListener('error', e => { // imagem fora do ar
                 e.target.nextElementSibling.remove();
                 e.target.outerHTML = soTitulo;
             });
+            if (!forma && !box) capa.firstChild.style.setProperty('--plastico', cor);
             const obra = { el: capa };
             const ajustar = () => {
                 const t = tamanhoDe(item), escala = innerWidth < 640 ? 0.66 : 1; // no celular cabem 3 por prateleira
                 capa.style.width = (obra.largura = Math.round(t.largura * escala) + 12) + 'px'; // 12: respiro entre as capas
-                if (forma) medidasFita(item, t, escala).forEach(([nome, v]) => capa.firstChild.style.setProperty(nome, v));
-                else capa.firstChild.style.height = Math.round(t.altura * escala) + 'px';
+                medidasFita(item, t, escala, fundura).forEach(([nome, v]) => capa.firstChild.style.setProperty(nome, v));
             };
             ajustar();
             capa.querySelector('img')?.addEventListener('load', e => medirCapa(item, e.target, ajustar));
@@ -836,7 +859,8 @@
 
         aplicarTema();
         buscarFotos().then(atualizarAlbum);
-        carregarDados();
+        // O título da lombada é medido com a caligrafia já carregada (ou depois de 1,5 s, sem ela)
+        Promise.race([document.fonts.load('700 12px Charm'), new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(carregarDados);
     </script>
 </body>
 </html>
