@@ -384,6 +384,7 @@ body.tema-locadora #stat-total { padding-top: 0.6rem; line-height: 1.2; } /* o a
 .fita-girando { cursor: grabbing; }
 .fita-girando .fita-corpo { transition: none; }
 .fita-virar { display: block; margin: 0 auto; }
+.fita-cartucho { display: block; width: 195px; margin: 22px auto 10px; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.6)); } /* na escala da caixa: 129 de 178 mm */
 .exposta .selo-edicoes { position: absolute; top: 6px; left: 0; z-index: 1; }
 .selo-origem { position: absolute; bottom: 20px; right: 0; z-index: 1; background: rgba(0, 0, 0, 0.8); color: #fcd34d; font-size: 9px; font-weight: 700; padding: 1px 4px; }
 .selo-real { background: #065f46; color: #fff; }

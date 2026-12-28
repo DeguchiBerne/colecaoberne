@@ -3054,5 +3054,8 @@
  "Donkey Kong": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Donkey%20Kong%20(Japan%2C%20USA)%20(En)%20(SGB%20Enhanced).png",
  "Donkey Kong#verso": "https://images.launchbox-app.com//cd2fc981-f831-4484-ac3a-3a43d4a9243a.jpg",
  "Street Fighter Alpha 2": "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Street%20Fighter%20Alpha%202%20(USA).png",
- "Street Fighter Alpha 2#verso": "https://images.launchbox-app.com//3ac7b75a-fc00-4c11-8928-a3d2edffeb6a.jpg"
+ "Street Fighter Alpha 2#verso": "https://images.launchbox-app.com//3ac7b75a-fc00-4c11-8928-a3d2edffeb6a.jpg",
+ "EverGenesis (SNES)": "https://colecaoberne.vercel.app/capas/evergenesis-snes.jpg",
+ "EverGenesis (SNES)#verso": "https://colecaoberne.vercel.app/capas/evergenesis-snes-verso.jpg",
+ "EverGenesis (SNES)#fita": "https://colecaoberne.vercel.app/capas/evergenesis-snes-fita.png"
 }
