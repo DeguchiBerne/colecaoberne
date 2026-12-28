@@ -183,15 +183,21 @@
 
             <!-- Cartas -->
             <details id="painelCartas" class="primeiro-no-celular mb-6 painel">
-                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">🃏 Cartas (mudar quantidades)</summary>
+                <summary class="cursor-pointer select-none px-4 py-3 titulo text-sm font-bold">🃏 Cartas (quantidades e preços)</summary>
                 <div class="p-4 pt-1">
                     <p id="cartasValor" class="text-sm font-bold mb-2"></p>
                     <p id="cartasAviso" role="status" class="text-xs text-amber-200 mb-2"></p>
+                    <div id="precosArea" class="mb-3" hidden>
+                        <button type="button" id="precosAtualizar" class="botao">💰 Atualizar preços</button>
+                        <span id="precosAviso" role="status" class="inline-block mt-2 text-xs text-amber-200"></span>
+                    </div>
                     <fieldset id="cartasArea" hidden>
                         <div class="cartas-filtros">
                             <input type="search" id="cartasBusca" aria-label="Buscar carta" placeholder="Nome, coleção ou número..." class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400">
                             <select id="cartasJogo" aria-label="Jogo" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400"></select>
                             <select id="cartasColecao" aria-label="Coleção" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400"></select>
+                            <select id="cartasEnergia" aria-label="Energia ou cor" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400"></select>
+                            <select id="cartasPreco" aria-label="Preço de uma cópia" class="bg-stone-950 border border-amber-700/60 rounded px-2 py-1 text-white focus:outline-none focus:border-amber-400"></select>
                         </div>
                         <ul id="cartasLista" class="cartas-lista"></ul>
                         <button type="button" id="cartasMais" class="botao">Mostrar mais cartas</button>

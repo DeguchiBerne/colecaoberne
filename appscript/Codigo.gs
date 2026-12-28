@@ -1,6 +1,7 @@
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.fotos) return criarRespostaCORS(listarFotos(SpreadsheetApp.getActiveSpreadsheet()));
+    if (e && e.parameter && e.parameter.precos) return criarRespostaCORS(andamentoPrecos());
 
     // Linhas cruas da aba "cartas" (a primeira é o cabeçalho): é a metade do tamanho de uma lista de objetos
     if (e && e.parameter && e.parameter.cartas) {
@@ -51,6 +52,7 @@ function doPost(e) {
       if (dados.acao === "restaurar") return criarRespostaCORS(restaurarDaLixeira(dados, ss, sheet));
       if (dados.acao === "lote") return criarRespostaCORS(processarLote(dados, sheet));
       if (dados.acao === "salvarCartas") return criarRespostaCORS(salvarCartas(dados, ss));
+      if (dados.acao === "pedirPrecos") return criarRespostaCORS(pedirPrecos(dados, ss));
 
       // Processa o upload da imagem para o Drive se houver dados em Base64
       var urlCapaFinal = dados.capa || dados.urlCapa || "";

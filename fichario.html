@@ -33,6 +33,10 @@
                 <button type="button" id="soMinhas" class="botao">Só as que tenho</button>
                 <button type="button" id="surpresa" class="botao botao-destaque">🎲 Me surpreenda</button>
             </div>
+            <div class="flex flex-wrap justify-center gap-2 mt-2">
+                <select id="energia" class="campo filtro-carta" aria-label="Energia ou cor" hidden></select>
+                <select id="preco" class="campo filtro-carta" aria-label="Preço de uma cópia"></select>
+            </div>
             <main id="folhas" class="movel fichario"></main>
             <nav aria-label="Folhas do fichário" class="flex justify-center items-center gap-3 mt-6">
                 <button type="button" id="anterior" class="botao">&larr; Anterior</button>
