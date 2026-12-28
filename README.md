@@ -26,6 +26,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | `salas.js` | Salas temáticas da estante: nome, frase e regra de cada uma. Teste: `node salas.teste.js` |
 | `colecoes.js` | Obras que são volumes da mesma coleção e viram um box só na estante. Teste: `node colecoes.teste.js` |
 | `fichario.js` | Fichário: salas por jogo, coleções com progresso, folhas e a carta em 3D. Quantidade 0 na aba `cartas` = carta que falta. Teste: `node fichario.teste.js` |
+| `cartas.js` | Quantidades das cartas no painel: junta as mudanças e grava todas de uma vez na aba `cartas` |
 | `lixeira.js` | Lista e restaura obras excluídas |
 | `appscript/` | Cópia do código do Apps Script (backend) e testes |
 

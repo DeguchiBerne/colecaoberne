@@ -129,3 +129,30 @@ function processarLote(dados, sheet) {
   var atualizadas = itens.length - falhas.length;
   return { sucesso: atualizadas > 0, atualizadas: atualizadas, falhas: falhas, erro: atualizadas ? undefined : NAO_ENCONTRADA };
 }
+
+// Quantidades da aba "cartas" (painel). Cada item diz a linha, a carta e a quantidade que o painel viu:
+// se a planilha mudou nesse meio-tempo, a carta não é gravada e o nome dela volta em "falhas".
+function salvarCartas(dados, ss) {
+  var sheet = ss.getSheetByName("cartas");
+  if (!sheet) return { sucesso: false, erro: "A aba \"cartas\" não existe." };
+  var valores = sheet.getDataRange().getValues();
+  var mapa = mapearColunas(valores[0]);
+  // Passa pelo JSON para comparar no formato em que o site recebeu (datas viram texto)
+  var texto = function(v) { return v == null ? "" : String(JSON.parse(JSON.stringify(v))).trim(); };
+  var salvas = 0, falhas = [];
+
+  (dados.itens || []).forEach(function(item) {
+    var linha = item.linha > 1 ? valores[item.linha - 1] : null;
+    var atual = linha ? Math.max(0, parseInt(linha[mapa["quantidade"]], 10) || 0) : -1;
+    var nova = item.quantidade;
+    var mesma = linha && ["jogo", "colecao", "numero", "nome"].every(function(campo) { return texto(linha[mapa[campo]]) === texto(item[campo]); });
+    // atual === nova: já tinha sido gravada, mas a resposta se perdeu no caminho
+    if (!mesma || (atual !== item.anterior && atual !== nova) || Math.floor(nova) !== nova || nova < 0 || nova > 999) {
+      falhas.push(item.nome);
+      return;
+    }
+    sheet.getRange(item.linha, mapa["quantidade"] + 1).setValue(nova);
+    salvas++;
+  });
+  return { sucesso: true, salvas: salvas, falhas: falhas };
+}
