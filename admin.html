@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel de Controle e Gestão - Coleção do Berne</title>
-    <link rel="icon" type="image/jpeg" href="FAVCON.jpg?v=2">
+    <link rel="icon" type="image/jpeg" href="FAVCON.jpg?v=3">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#140b05">
-    <link rel="apple-touch-icon" href="icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="icon-192.png?v=3">
     <link rel="stylesheet" href="estatisticas.css">
     <script src="common.js"></script>
     <script src="estatisticas.js"></script>
@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="temas.css">
     <style>
         /* O escritório de quem cuida dos três ambientes. Os painéis deixam o desenho aparecer um pouco */
-        body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(20, 10, 4, 0.35), rgba(14, 7, 3, 0.6)), url('fundo-escritorio.jpg') center / cover; }
-        @media (orientation: portrait) { body::before { background-image: linear-gradient(rgba(20, 10, 4, 0.35), rgba(14, 7, 3, 0.6)), url('fundo-escritorio-em-pe.jpg'); } }
+        body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(20, 10, 4, 0.8), rgba(20, 10, 4, 0.35) 35%, rgba(14, 7, 3, 0.6)), url('fundo-escritorio.jpg') center / cover; }
+        @media (orientation: portrait) { body::before { background-image: linear-gradient(rgba(20, 10, 4, 0.8), rgba(20, 10, 4, 0.35) 35%, rgba(14, 7, 3, 0.6)), url('fundo-escritorio-em-pe.jpg'); } }
         body.tema-biblioteca { --painel: linear-gradient(rgba(38, 20, 9, 0.84), rgba(24, 12, 5, 0.88)); }
 
         table {
@@ -60,7 +60,7 @@
         @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
             .so-celular { display: revert; }
             .so-computador, #tabelaCabecalho, #tabelaCorpo .item-lote { display: none; }
-            body { padding-bottom: 9.5rem; } /* espaço do Berninho */
+            body { padding-bottom: 7.5rem; } /* espaço do Berninho */
             #wrapperAdmin { display: flex; flex-direction: column; }
             #wrapperAdmin > * { order: 2; }
             #wrapperAdmin > .primeiro-no-celular { order: 1; }
@@ -96,7 +96,7 @@
             </div>
 
             <h1 class="titulo text-2xl sm:text-3xl font-bold flex items-center gap-2 justify-center">
-                <img src="icon-192.png?v=2" alt="" class="w-12 h-12 rounded-lg">
+                <img src="icon-192.png?v=3" alt="" class="w-12 h-12 rounded-lg">
                 Painel de Gestão Avançado
             </h1>
             <p class="text-xs text-amber-200/70 mt-1">Central exclusiva de controle e ações em lote</p>
