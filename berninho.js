@@ -208,7 +208,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
                 mostrar('#searchInput', 'Escreva aqui o título, o estilo ou a edição. Nem precisa de acento!' + (document.querySelector('#formatFilters button') ? ' Os botões logo abaixo filtram por formato.' : ''),
                     [['Quero buscar', () => { calar(); document.getElementById('searchInput').focus(); }], VOLTAR]);
             }],
-            ...(document.querySelector('#salas button') ? [['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
+            ...(document.querySelector('#salas button') ? [tema() === 'biblioteca' ? ['O que são os setores?', () => mostrar('#salas', 'Cada setor junta os livros de um estilo literário. Clique em um para entrar.')] : ['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
             ['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')],
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [

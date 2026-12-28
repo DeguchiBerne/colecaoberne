@@ -99,7 +99,7 @@
                 <img src="icon-192.png?v=3" alt="" class="w-12 h-12 rounded-lg">
                 Painel de Gestão Avançado
             </h1>
-            <p class="text-xs text-amber-200/70 mt-1">Central exclusiva de controle e ações em lote</p>
+            <p class="text-xs text-amber-100 mt-1 mx-auto w-fit rounded px-2 py-0.5 bg-black/70">Central exclusiva de controle e ações em lote</p>
             
             <!-- Botões de Alternância de Visão no Topo -->
             <div class="flex items-center gap-3 mt-4">
@@ -288,7 +288,7 @@
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                     <div>
-                        <label for="formEdicao" class="block text-amber-200 mb-1">Edição</label>
+                        <label for="formEdicao" class="block text-amber-200 mb-1">Edição ou versão</label>
                         <input type="text" id="formEdicao" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
@@ -316,8 +316,9 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="formRaridade" class="block text-amber-200 mb-1">Raridade</label>
-                        <input type="text" id="formRaridade" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
+                        <label for="formRaridade" class="block text-amber-200 mb-1">Raridade ou marcação</label>
+                        <datalist id="marcacoes"><option>original<option>camelô</datalist>
+                        <input type="text" id="formRaridade" list="marcacoes" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
                         <label for="formEstilo" class="block text-amber-200 mb-1">Estilo Literário</label>

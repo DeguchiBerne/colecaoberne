@@ -291,6 +291,7 @@ button.painel:hover { filter: brightness(1.25); }
 .exposta-frente img { position: absolute; max-width: none; object-fit: fill; }
 .exposta-frente::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.22) 5%, transparent 12%, transparent 60%, rgba(255, 255, 255, 0.12) 75%, transparent); }
 .exposta-titulo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 8px; overflow: hidden; font-family: var(--fonte-titulo); font-size: 14px; line-height: 1.2; color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
+.forma-snes .exposta-titulo, .forma-gameboy .exposta-titulo { padding: 0; font-size: 9px; line-height: 1.1; }
 .exposta-pilha { box-shadow: 2px -2px 0 #e9e4d6, 3px -3px 0 #555, 5px -5px 0 #e9e4d6, 6px -6px 0 #555, 0 6px 6px -2px #000; }
 .exposta-box { outline: 3px solid #1a1020; border-right: 8px solid #0c0712; box-shadow: inset 0 0 0 2px var(--titulo), 0 8px 8px -2px #000; }
 /* Filmes e jogos: caixas e cartuchos. A capa enche a etiqueta sem deformar. */
@@ -323,6 +324,11 @@ button.painel:hover { filter: brightness(1.25); }
     background: var(--destaque);
     color: var(--destaque-texto);
     box-shadow: 0 1px 3px #000;
+}
+/* No celular a capa é estreita: o título ocupa duas linhas */
+@media (max-width: 639px) {
+    .prateleira .etiqueta { top: calc(100% + 2px); bottom: auto; left: 1px; right: 1px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; padding: 1px 2px; font-size: 9.5px; line-height: 11px; }
+    .entrada footer { padding-right: 104px; } /* espaço do Berninho */
 }
 
 /* Álbum da coleção (site e painel) */

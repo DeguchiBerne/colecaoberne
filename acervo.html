@@ -147,7 +147,7 @@
 
             <div class="painel max-w-3xl mx-auto text-xs text-amber-100 mb-4 text-center flex flex-col sm:flex-row items-center justify-between px-4 py-2 gap-1">
                 <span id="status-exibicao">Carregando status do acervo...</span>
-                <span class="text-amber-300 font-medium">Clique em uma obra para tirá-la da estante.</span>
+                <span id="dicaEstante" class="text-amber-300 font-medium">Clique em uma obra para tirá-la da estante.</span>
             </div>
 
             <div class="movel">
@@ -345,7 +345,7 @@
                     <div class="max-w-3xl mx-auto text-center painel p-4">
                         <h2 class="titulo text-2xl sm:text-3xl">${esc(salaAtual.nome)}</h2>
                         <p class="text-sm text-slate-200 mt-1">${esc(salaAtual.frase)}</p>
-                        <button type="button" onclick="entrarNaSala('')" class="botao mt-3">&larr; Todas as salas</button>
+                        <button type="button" onclick="entrarNaSala('')" class="botao mt-3">&larr; ${ambiente === 'biblioteca' ? 'Todos os setores' : 'Todas as salas'}</button>
                     </div>`;
                 return;
             }
@@ -356,12 +356,12 @@
                     const capas = obras.filter(o => temCapa(o) && !ehErotico(o));
                     const tres = [0, 1, 2].map(i => capas[Math.floor(i * capas.length / 3)]).filter((o, i, a) => o && a.indexOf(o) === i);
                     return `<button type="button" onclick="entrarNaSala('${sala.id}')" class="card-sala painel shrink-0 w-36 lg:w-auto p-3 text-center transition">
-                        <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="h-20 w-auto rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
+                        <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="h-20 w-14 object-cover rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
                         <span class="block text-xs font-bold text-slate-100">${esc(sala.nome)}</span>
-                        <span class="block text-[11px] text-slate-300">${obras.length} obras</span>
+                        <span class="block text-[11px] text-slate-300">${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}</span>
                     </button>`;
                 }).join('');
-            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha uma sala ou explore a estante inteira</h2><div class="flex ${ambiente === 'banca' ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
+            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a estante inteira</h2><div class="flex ${ambiente !== 'locadora' ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
         }
 
         function entrarNaSala(id) {
@@ -432,11 +432,12 @@
             const dadosPagina = filtrados.slice(inicio, fim);
 
             if (filtrados.length > 0) {
-                statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na estante, com ${obras.length} obras` : 'obras'} (Página ${paginaAtual + 1} de ${totalPaginas})`;
+                statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na estante, com ${obras.length} obras` : filtrados.length === 1 ? 'obra' : 'obras'} (Página ${paginaAtual + 1} de ${totalPaginas})`;
             } else {
                 statusExibicao.innerText = emBreve() ? 'Em breve: os títulos ainda estão chegando.' : 'Nenhuma obra encontrada com os critérios informados.';
             }
 
+            document.getElementById('dicaEstante').hidden = !filtrados.length;
             document.getElementById('btnAnterior').disabled = document.getElementById('btnAnteriorFim').disabled = paginaAtual === 0;
             document.getElementById('btnProximo').disabled = document.getElementById('btnProximoFim').disabled = paginaAtual >= totalPaginas - 1;
 
@@ -724,7 +725,7 @@
             modalBox.style.borderColor = corBase;
 
             const temCapaReal = capaUrl && capaUrl.startsWith('http');
-            const imagemExibida = temCapaReal ? capaUrl : 'https://placehold.co/300x450/1e293b/cbd5e1?text=Biblioteca';
+            const imagemExibida = temCapaReal ? capaUrl : 'https://placehold.co/300x450/1e293b/cbd5e1?text=Sem+capa';
 
             let paginaEsquerda = `
                 <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner">
@@ -746,11 +747,13 @@
                         <div class="space-y-2 text-xs sm:text-sm">
             `;
 
+            const daLocadora = ambienteDe(item.formato) === 'locadora'; // filme e jogo mostram só o ano, a versão e a marcação (coluna RARIDADE)
             for (let [chave, valor] of Object.entries(item)) {
+                if (daLocadora && !['ano', 'edicao'].includes(chave) && !(chave === 'raridade' && /^(original|camelo)/.test(normalizar(valor)))) continue;
                 if (['titulo', 'formato', 'custo', 'capa', 'codigo'].includes(chave)) continue;
                 if (/^#(NAME\?|N\/A|REF!|VALUE!|DIV\/0!|NUM!|NULL!|ERROR!)$/.test(valor)) continue; // erro de fórmula da planilha
                 if (valor !== undefined && valor !== null && valor !== '') {
-                    let nomeChave = chave === 'estilo literário' && ambienteDe(item.formato) === 'locadora' ? 'GÊNERO' : chave.replace(/_/g, ' ').toUpperCase();
+                    let nomeChave = (daLocadora && { edicao: 'VERSÃO', raridade: 'MARCAÇÃO' }[chave]) || chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
                         <div class="bg-white/90 p-2.5 rounded border border-amber-900/10 flex justify-between gap-2 shadow-sm">
                             <span class="font-bold text-slate-600 text-[10px] uppercase">${esc(nomeChave)}:</span>
