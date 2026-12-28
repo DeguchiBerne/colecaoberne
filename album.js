@@ -115,7 +115,9 @@ function abrirAlbum(item) {
 
 // Foto da capa direto do cartão, no celular: o aparelho oferece câmera ou galeria.
 // Troca só a célula CAPA (ação "lote"), sem regravar o resto da linha da planilha.
-function enviarCapa(item, botao) {
+// Com numero 'verso' (filmes e jogos), a foto vai só para a aba FOTOS.
+function enviarCapa(item, botao, numero = 'capa') {
+    const nome = numero === 'verso' ? 'foto do verso' : 'foto';
     const avisar = texto => { document.getElementById('avisoFoto').textContent = texto; };
     const arquivo = el('input', 'hidden');
     arquivo.type = 'file';
@@ -127,11 +129,17 @@ function enviarCapa(item, botao) {
         const senha = await obterSenha('Enviar foto');
         if (!senha) return;
         botao.disabled = true;
-        avisar(`Enviando a foto de "${item.TITULO}"...`);
+        avisar(`Enviando a ${nome} de "${item.TITULO}"...`);
         try {
             const imagemBase64 = (await comprimirImagem(arquivo.files[0], 500, 0.85)).split(',')[1];
-            const foto = await postar({ acao: 'salvarFoto', codigo: item.CODIGO, numero: 'capa', imagemBase64, senha });
+            const foto = await postar({ acao: 'salvarFoto', codigo: item.CODIGO, numero, imagemBase64, senha });
             if (!foto.sucesso) throw new Error(foto.erro || foto.mensagem);
+            if (numero === 'verso') {
+                (fotos[item.CODIGO] ??= {}).verso = foto.url;
+                guardarFotos();
+                botao.disabled = false;
+                return avisar(`Foto do verso de "${item.TITULO}" enviada.`);
+            }
             const troca = await postar({ acao: 'lote', itens: [item._original], campoAlvo: 'CAPA', novoValor: foto.url, senha });
             if (!troca.sucesso) throw new Error(troca.erro || troca.mensagem);
             item._original.CAPA = item.CAPA = foto.url; // a próxima gravação compara com a planilha já atualizada
@@ -139,7 +147,7 @@ function enviarCapa(item, botao) {
             aplicarFiltros();
             avisar(`Foto de "${item.TITULO}" enviada.`);
         } catch (e) {
-            avisar(`Não enviei a foto de "${item.TITULO}": ${e.message || 'não consegui abrir a imagem'}`);
+            avisar(`Não enviei a ${nome} de "${item.TITULO}": ${e.message || 'não consegui abrir a imagem'}`);
         }
         botao.disabled = false;
         const mostrado = document.getElementById('avisoFoto').textContent;
