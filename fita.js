@@ -1,18 +1,18 @@
-// Filmes e jogos da locadora em três dimensões: na estante (frente, lado e topo) e na obra aberta, que gira e mostra o verso.
+// Obras de frente em três dimensões (frente, lado e topo). As da locadora, abertas, também giram e mostram o verso.
 // O desenho de cada forma está em temas.css (.fita). Depende de common.js.
 const FUNDURA = { vhs: 25, dvd: 14, bluray: 13, snes: 26, gameboy: 22 }; // na escala da estante
 
-const medidasFita = (item, { largura, altura }, escala) =>
-    [['--l', largura], ['--a', altura], ['--p', FUNDURA[formaDe(item.formato)]]].map(([nome, v]) => [nome, Math.round(v * escala) + 'px']);
+const medidasFita = (item, { largura, altura }, escala, fundura = FUNDURA[formaDe(item.formato)]) =>
+    [['--l', largura], ['--a', altura], ['--p', fundura]].map(([nome, v]) => [nome, Math.round(v * escala) + 'px']);
 
 // frente: html da capa, que cobre a frente inteira da caixa. Sem foto do verso, ele é a própria capa escurecida com os dados.
-function htmlFita(item, frente, comVerso) {
+function htmlFita(item, frente, comVerso, classe = 'forma-' + formaDe(item.formato)) {
     const verso = comVerso && fotoDa(item.codigo, item.titulo, 'verso');
     const ficha = [item.edicao, item.ano].filter(Boolean).map(esc).join(' · ');
     const costas = verso
         ? `<img src="${esc(verso)}" alt="Verso de ${esc(item.titulo)}">`
         : `<span class="fita-ficha" style="${esc(/^http/.test(item.capa) ? `background-image:linear-gradient(rgba(10,8,20,.78),rgba(10,8,20,.78)),url("${item.capa}")` : '')}"><b>${esc(item.titulo)}</b>${ficha && `<span>${ficha}</span>`}<small>${esc(item.formato)}</small></span>`;
-    return `<span class="fita forma-${formaDe(item.formato)}"><span class="fita-corpo">
+    return `<span class="fita ${classe}"><span class="fita-corpo">
         <span class="fita-face fita-frente">${frente}</span>
         <span class="fita-face fita-esquerda"><span>${esc(item.titulo)}</span></span><span class="fita-face fita-topo"></span>
         ${comVerso ? `<span class="fita-face fita-verso">${costas}</span><span class="fita-face fita-direita"></span><span class="fita-face fita-base"></span>` : ''}

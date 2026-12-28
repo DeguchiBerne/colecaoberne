@@ -22,7 +22,7 @@
         /* O escritório de quem cuida dos três ambientes. Os painéis deixam o desenho aparecer um pouco */
         body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(20, 10, 4, 0.8), rgba(20, 10, 4, 0.35) 35%, rgba(14, 7, 3, 0.6)), url('fundo-escritorio.jpg') center / cover; }
         @media (orientation: portrait) { body::before { background-image: linear-gradient(rgba(20, 10, 4, 0.8), rgba(20, 10, 4, 0.35) 35%, rgba(14, 7, 3, 0.6)), url('fundo-escritorio-em-pe.jpg'); } }
-        body.tema-biblioteca { --painel: linear-gradient(rgba(38, 20, 9, 0.84), rgba(24, 12, 5, 0.88)); }
+        body.tema-biblioteca { --fonte-titulo: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; --painel: linear-gradient(rgba(38, 20, 9, 0.84), rgba(24, 12, 5, 0.88)); }
 
         table {
             table-layout: fixed;
