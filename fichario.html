@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichário do Berne</title>
+    <link rel="icon" type="image/jpeg" href="FAVCON.jpg?v=3">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="icon-192.png?v=3">
+    <script src="common.js"></script>
+    <script src="fita.js"></script>
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="stylesheet" href="temas.css">
+</head>
+<body class="tema-tcg text-slate-100 min-h-screen p-3 sm:px-6 pb-28 relative">
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-6 text-center flex flex-col items-center">
+            <div class="w-full lg:w-auto flex justify-start lg:absolute lg:left-6 lg:top-6 mb-4 lg:mb-0">
+                <a href="index.html" class="botao">&larr; Voltar ao Início</a>
+            </div>
+            <h1 class="titulo text-3xl sm:text-5xl mb-1">Fichário do Berne</h1>
+            <p class="text-xs sm:text-sm text-slate-100 drop-shadow">Puxe uma cadeira, embaralhe e compre sete.</p>
+            <div class="painel p-3 my-4 w-full max-w-xs">
+                <p class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider">Cartas no fichário</p>
+                <p id="total" class="titulo text-2xl sm:text-3xl">0</p>
+            </div>
+            <input type="text" id="searchInput" aria-label="Pesquisar cartas" placeholder="Pesquisar por nome, coleção ou número..." class="campo w-full max-w-md px-4 py-2.5 text-sm">
+        </header>
+
+        <p id="carregando" class="text-center text-slate-300 py-20 text-base drop-shadow" role="status">Abrindo o fichário...</p>
+
+        <div id="fichario" hidden>
+            <section id="salas" class="salas-jogos" aria-label="Jogos"></section>
+            <div id="colecoes" class="filtros colecoes-cartas" role="group" aria-label="Coleções"></div>
+            <div class="flex flex-wrap justify-center gap-2 mt-4">
+                <button type="button" id="soMinhas" class="botao">Só as que tenho</button>
+                <button type="button" id="surpresa" class="botao botao-destaque">🎲 Me surpreenda</button>
+            </div>
+            <main id="folhas" class="movel fichario"></main>
+            <nav aria-label="Folhas do fichário" class="flex justify-center items-center gap-3 mt-6">
+                <button type="button" id="anterior" class="botao">&larr; Anterior</button>
+                <span id="contagem" class="text-xs sm:text-sm drop-shadow" role="status"></span>
+                <button type="button" id="proxima" class="botao">Próxima &rarr;</button>
+            </nav>
+        </div>
+    </div>
+
+    <footer class="absolute bottom-0 left-0 w-full text-center py-3 bg-slate-950/90 backdrop-blur-md border-t border-slate-900 text-[11px] sm:text-xs text-slate-400 space-y-0.5 px-2">
+        <p>Criado por <strong class="text-slate-200">Bernardo Deguchi</strong> • 2026</p>
+    </footer>
+
+    <div id="modalDetalhes" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-2 sm:p-4">
+        <div class="painel carta-aberta">
+            <button type="button" id="fecharCarta" aria-label="Fechar" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
+            <div id="cartaPalco" class="relative"></div>
+            <div id="cartaDados"></div>
+        </div>
+    </div>
+
+    <script src="berninho.js"></script>
+    <script src="fichario.js"></script>
+</body>
+</html>

@@ -2,6 +2,12 @@ function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.fotos) return criarRespostaCORS(listarFotos(SpreadsheetApp.getActiveSpreadsheet()));
 
+    // Linhas cruas da aba "cartas" (a primeira é o cabeçalho): é a metade do tamanho de uma lista de objetos
+    if (e && e.parameter && e.parameter.cartas) {
+      var abaCartas = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("cartas");
+      return criarRespostaCORS(abaCartas ? abaCartas.getDataRange().getValues() : []);
+    }
+
     // Público: sem custo nem observação. A lista completa só sai pelo doPost, com senha
     return criarRespostaCORS(listarObras(abaPrincipal()).map(function(obra) {
       Object.keys(obra).forEach(function(campo) {

@@ -53,6 +53,9 @@ assert.equal(t.listar()[0].CUSTO, 10);
 // Lista pública: todas as obras, sem custo nem observação (com ou sem acento no cabeçalho)
 assert.deepEqual(Object.keys(t.publica()[0]), [...CAB.filter(c => !['CUSTO', 'OBSERVACAO'].includes(c)), 'CODIGO']);
 assert.equal(t.publica().length, 3);
+assert.deepEqual(t.publica({ cartas: '1' }), []);
+t.abas.cartas = new Aba([['JOGO', 'NOME'], ['Magic', 'Forest']]);
+assert.deepEqual(t.publica({ cartas: '1' }), [['JOGO', 'NOME'], ['Magic', 'Forest']]);
 t.abas.biblioteca.l[0][9] = ' Observação';
 assert.equal('Observação' in t.publica()[0], false);
 t = montar();
