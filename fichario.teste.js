@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0] + fs.readFileSync(__dirname + '/fichario.js', 'utf8')
-    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, cartaPequena, curiosidadesDasCartas, naFaixa };', ctx);
+    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, curiosidadesDasCartas, naFaixa };', ctx);
 const { f } = ctx, igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 assert.strictEqual(f.lerCartas([{ TITULO: 'Batman' }]), null, 'servidor antigo devolve obras');
@@ -22,6 +22,16 @@ const folhas = lista => f.emFolhas(lista).map(p => [p.colecoes.join('+'), p.cart
 igual(folhas(cartas), [['Caos', 2], ['Mirage', 9], ['Mirage', 1]]);
 igual(folhas([cartas[0], { ...cartas[1], colecao: 'Outra' }]), [['Caos', 1], ['Outra', 1]]);
 igual(folhas([cartas[2], { ...cartas[3], colecao: 'Exodus' }]), [['Mirage+Exodus', 2]]);
+
+// Ordem por energia e valor: coleções se misturam, empate mantém a ordem da aba, vazio no fim
+const soltas = [['A', '', 0], ['B', 'Raio', 2], ['C', 'Água', 30], ['D', 'Raio', 5], ['E', 'Água', 2]].map(([nome, energia, valor], i) => ({ nome, energia, valor, jogo: 'Pokémon', colecao: 'c' + i }));
+const ordem = o => f.folhasEmOrdem(soltas, o).map(p => p.cartas.map(c => c.nome).join(''));
+igual(ordem('energia'), ['CEBDA']);
+igual(ordem('valor'), ['CDBEA']);
+igual(ordem(''), ['A', 'B', 'C', 'D', 'E']);
+igual(f.folhasEmOrdem(soltas, 'energia')[0].colecoes, ['Água', 'Raio', 'Sem energia']);
+assert.ok(/^R\$\s30,00 até sem cotação$/.test(f.folhasEmOrdem(soltas, 'valor')[0].colecoes[0]));
+igual(f.folhasEmOrdem(cartas, 'valor').map(p => p.cartas.length), [9, 3]);
 
 assert.strictEqual(f.cartaPequena('https://a/M1S_1_R_JP_LG.png'), 'https://a/M1S_1_R_JP_SM.png');
 assert.strictEqual(f.cartaPequena('https://cards.scryfall.io/normal/front/a.jpg'), 'https://cards.scryfall.io/small/front/a.jpg');

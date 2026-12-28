@@ -51,6 +51,22 @@ function emFolhas(cartas) {
     return folhas;
 }
 
+// Ordem das cartas. A da aba (coleção e número) é a padrão; nas outras, coleções diferentes dividem a folha
+const ORDENS = {
+    energia: (a, b) => !a.energia - !b.energia || a.energia.localeCompare(b.energia, 'pt-BR'),
+    valor: (a, b) => b.valor - a.valor // sem cotação vai para o fim
+};
+function folhasEmOrdem(cartas, ordem) {
+    if (!Object.hasOwn(ORDENS, ordem)) return emFolhas(cartas);
+    const lista = [...cartas].sort(ORDENS[ordem]), folhas = [];
+    for (let i = 0; i < lista.length; i += BOLSOS) {
+        const parte = lista.slice(i, i + BOLSOS), rotulo = c => ordem === 'energia' ? c.energia || 'Sem energia' : c.valor ? emReais(c.valor) : 'Sem cotação';
+        const nomes = [...new Set(parte.map(rotulo))];
+        folhas.push({ colecoes: ordem === 'valor' && nomes.length > 1 ? [`${nomes[0]} a ${nomes.at(-1)}`.replace('a Sem', 'até sem')] : nomes, cartas: parte });
+    }
+    return folhas;
+}
+
 // Filtros de energia e preço, no fichário e no painel. Faixa de preço: de (inclusive) até (sem incluir), em reais
 const FAIXAS = { '0-1': 'Menos de R$ 1', '1-10': 'R$ 1 a R$ 10', '10-50': 'R$ 10 a R$ 50', '50-200': 'R$ 50 a R$ 200', '200-': 'R$ 200 ou mais' };
 const naFaixa = (valor, faixa) => {
@@ -97,12 +113,13 @@ let cartas = [];
     let energia = parametros.get('energia') || '';
     $('preco').innerHTML = opcoesDePreco();
     $('preco').value = parametros.get('preco') in FAIXAS ? parametros.get('preco') : '';
+    $('ordem').value = Object.hasOwn(ORDENS, parametros.get('ordem')) ? parametros.get('ordem') : '';
     const telaLarga = matchMedia('(min-width: 900px)');
     const porVez = () => telaLarga.matches ? 2 : 1;
     const milhar = n => n.toLocaleString('pt-BR');
 
     function gravarEstado() {
-        gravarParametros({ q: $('searchInput').value.trim(), jogo, colecao, energia, preco: $('preco').value, minhas: soMinhas ? '1' : '', folha: folha ? folha + 1 : '', carta: aberta ? aberta.id + 1 : '' });
+        gravarParametros({ q: $('searchInput').value.trim(), jogo, colecao, energia, preco: $('preco').value, ordem: $('ordem').value, minhas: soMinhas ? '1' : '', folha: folha ? folha + 1 : '', carta: aberta ? aberta.id + 1 : '' });
     }
 
     function desenharSalas() {
@@ -162,7 +179,7 @@ let cartas = [];
         listarEnergias($('energia'), cartas.filter(c => !jogo || c.jogo === jogo), energia);
         energia = $('energia').value;
         const achadas = filtrar();
-        folhas = emFolhas(achadas);
+        folhas = folhasEmOrdem(achadas, $('ordem').value);
         desenharSalas();
         desenharColecoes();
         desenharFolhas();
@@ -223,6 +240,7 @@ let cartas = [];
     $('soMinhas').addEventListener('click', () => { soMinhas = !soMinhas; atualizar(); });
     $('energia').addEventListener('change', e => { energia = e.target.value; atualizar(); });
     $('preco').addEventListener('change', () => atualizar());
+    $('ordem').addEventListener('change', () => atualizar());
     $('surpresa').addEventListener('click', surpreender);
     $('searchInput').addEventListener('input', () => atualizar());
     $('anterior').addEventListener('click', () => irParaFolha(folha - porVez()));
