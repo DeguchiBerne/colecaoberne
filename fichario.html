@@ -20,11 +20,7 @@
                 <a href="index.html" class="botao">&larr; Voltar ao Início</a>
             </div>
             <h1 class="titulo text-3xl sm:text-5xl mb-1">Fichário do Berne</h1>
-            <p class="text-xs sm:text-sm text-slate-100 drop-shadow">Puxe uma cadeira, embaralhe e compre sete.</p>
-            <div class="painel p-3 my-4 w-full max-w-xs">
-                <p class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider">Cartas no fichário</p>
-                <p id="total" class="titulo text-2xl sm:text-3xl">0</p>
-            </div>
+            <p class="text-xs sm:text-sm text-slate-100 drop-shadow mb-4"><strong id="total"></strong> Puxe uma cadeira, embaralhe e compre sete.</p>
             <input type="text" id="searchInput" aria-label="Pesquisar cartas" placeholder="Pesquisar por nome, coleção ou número..." class="campo w-full max-w-md px-4 py-2.5 text-sm">
         </header>
 
@@ -43,6 +39,7 @@
                 <span id="contagem" class="text-xs sm:text-sm drop-shadow" role="status"></span>
                 <button type="button" id="proxima" class="botao">Próxima &rarr;</button>
             </nav>
+            <select id="irPara" class="campo ir-para" aria-label="Ir para a folha"></select>
         </div>
     </div>
 
