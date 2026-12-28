@@ -124,6 +124,23 @@ assert.equal(t.post({ acao: 'removerFoto', codigo: codigos[1], numero: '2' }).su
 assert.equal(t.post({ acao: 'removerFoto', codigo: codigos[1], numero: '2' }).sucesso, false);
 assert.deepEqual(t.publica({ fotos: '1' }), { [codigos[1]]: { 1: 'https://foto/2' } });
 
+// Cartas: grava só a quantidade, na linha certa; recusa carta que mudou, valor inválido e senha errada
+t = montar();
+assert.equal(t.post({ acao: 'salvarCartas', itens: [] }).sucesso, false); // sem a aba
+t.abas.cartas = new Aba([['JOGO', 'COLECAO', 'NUMERO', 'NOME', 'QUANTIDADE', 'IMAGEM'], ['Pokémon', 'Caos', 1, 'Weedle', 2, 'a'], ['Magic', 'Mirage', '', 'Forest', '', 'b'], ['Magic', 'Mirage', '', 'Forest', 5, 'c']]);
+const weedle = { linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', anterior: 2, quantidade: 3 };
+const forest = { linha: 3, jogo: 'Magic', colecao: 'Mirage', numero: '', nome: 'Forest', anterior: 0, quantidade: 1 };
+const quantidades = () => t.publica({ cartas: '1' }).slice(1).map(l => l[4]);
+assert.equal(t.post({ acao: 'salvarCartas', itens: [weedle] }, 'errada').sucesso, false);
+assert.deepEqual(quantidades(), [2, '', 5]);
+assert.deepEqual(t.post({ acao: 'salvarCartas', itens: [weedle, forest] }), { sucesso: true, salvas: 2, falhas: [] });
+assert.deepEqual(quantidades(), [3, 1, 5]);
+assert.equal(t.post({ acao: 'salvarCartas', itens: [weedle] }).salvas, 1); // repetir o mesmo envio não atrapalha
+for (const errado of [{ anterior: 7, quantidade: 9 }, { linha: 4, anterior: 5 }, { linha: 1 }, { linha: 99 }, { anterior: 3, quantidade: -1 }, { anterior: 3, quantidade: 1.5 }, { anterior: 3, quantidade: '4' }, { anterior: 3, quantidade: 1000 }])
+    assert.deepEqual(t.post({ acao: 'salvarCartas', itens: [{ ...weedle, ...errado }] }).falhas, ['Weedle']);
+assert.deepEqual(quantidades(), [3, 1, 5]);
+assert.equal(t.listar().length, 3); // a biblioteca não é tocada
+
 // Capa de duas edições com o mesmo título vai para arquivos diferentes
 t = montar();
 t.listar().slice(0, 2).forEach(original => t.post({ original, titulo: 'Batman', imagemBase64: 'x', nomeArquivo: 'a.jpg', tipoMime: 'image/jpeg' }));

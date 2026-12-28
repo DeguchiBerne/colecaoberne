@@ -50,6 +50,7 @@ function doPost(e) {
       if (dados.acao === "excluir") return criarRespostaCORS(processarExclusao(dados, ss, sheet));
       if (dados.acao === "restaurar") return criarRespostaCORS(restaurarDaLixeira(dados, ss, sheet));
       if (dados.acao === "lote") return criarRespostaCORS(processarLote(dados, sheet));
+      if (dados.acao === "salvarCartas") return criarRespostaCORS(salvarCartas(dados, ss));
 
       // Processa o upload da imagem para o Drive se houver dados em Base64
       var urlCapaFinal = dados.capa || dados.urlCapa || "";

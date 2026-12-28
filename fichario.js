@@ -13,7 +13,8 @@ const BOLSOS = 9;
 function lerCartas(linhas) {
     if (!Array.isArray(linhas) || !Array.isArray(linhas[0])) return null; // o servidor antigo devolve a lista de obras
     const coluna = Object.fromEntries(linhas[0].map((nome, i) => [normalizar(nome), i]));
-    return linhas.slice(1).map(linha => ({
+    return linhas.slice(1).map((linha, i) => ({
+        linha: i + 2, // na planilha; o painel grava por ela (cartas.js)
         jogo: String(linha[coluna.jogo] ?? '').trim(),
         colecao: String(linha[coluna.colecao] ?? '').trim(),
         numero: String(linha[coluna.numero] ?? '').trim(),
@@ -67,7 +68,7 @@ function curiosidadesDasCartas(cartas) {
 
 let cartas = [];
 (function abrirFichario() {
-    if (typeof document === 'undefined') return; // teste no Node
+    if (typeof document === 'undefined' || !document.getElementById('fichario')) return; // teste no Node e painel (cartas.js)
     const $ = id => document.getElementById(id);
     const parametros = lerParametros();
     let jogo = parametros.get('jogo') || '', colecao = parametros.get('colecao') || '', folha = Math.max(0, parseInt(parametros.get('folha'), 10) - 1 || 0);
