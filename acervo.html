@@ -12,6 +12,7 @@
     <script src="salas.js"></script>
     <script src="recortes.js"></script>
     <script src="colecoes.js"></script>
+    <script src="fita.js"></script>
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="temas.css">
@@ -197,7 +198,7 @@
         let ver = ''; // vazio = o jeito padrão de cada ambiente
         // Na banca as revistas ficam de frente; na biblioteca, de lombada (menos no celular)
         const verPadrao = () => ambiente === 'biblioteca' && !matchMedia('(max-width: 640px)').matches ? 'lombadas' : 'capas';
-        const verAtual = () => ver || verPadrao();
+        const verAtual = () => ambiente === 'locadora' ? 'capas' : ver || verPadrao(); // a locadora só mostra as caixas em 3D
         const minimoBox = 10; // a partir de 10 edições a coleção vira um box
         const itensPorPagina = 100;
 
@@ -208,13 +209,13 @@
         ];
 
         const ehLivro = item => ambienteDe(item.formato) === 'biblioteca';
-        // Tamanho dos filmes e jogos na prateleira. O filme tem a largura da capa; o cartucho é sempre igual.
+        // Tamanho das caixas de filmes e jogos na prateleira. A largura é a da capa (proporcao: só até ela carregar).
         const FORMAS = {
-            vhs: { altura: 180, proporcao: 0.56, lombada: 38 },
-            dvd: { altura: 180, proporcao: 0.7, lombada: 27 },
-            bluray: { altura: 160, proporcao: 0.8, lombada: 25 },
-            snes: { altura: 102, largura: 156, lombada: 34 },
-            gameboy: { altura: 104, largura: 92, lombada: 25 }
+            vhs: { altura: 180, proporcao: 0.56 },
+            dvd: { altura: 180, proporcao: 0.7 },
+            bluray: { altura: 160, proporcao: 0.8 },
+            snes: { altura: 180, deitada: 124, proporcao: 1.43 }, // a caixa americana é deitada; a japonesa, em pé
+            gameboy: { altura: 124, proporcao: 1 }
         };
         const couros = ['#a8433a', '#4c8259', '#456a9e', '#96602f', '#87496f', '#7a6a58', '#b5842f'];
 
@@ -422,6 +423,7 @@
             const obras = filtrar();
             const filtrados = juntarColecoes(obras, colecao);
             aplicarTema();
+            document.getElementById('btnVer').style.display = ambiente === 'locadora' ? 'none' : '';
             document.getElementById('btnVer').innerText = verAtual() === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
 
             const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
@@ -516,9 +518,8 @@
         // Tamanho em pé na prateleira: o formato dá a altura e a capa dá a largura
         function tamanhoDe(item) {
             const forma = FORMAS[formaDe(item.formato)];
-            if (forma?.largura) return { altura: forma.altura, largura: forma.largura };
             const p = proporcaoDe(item);
-            const altura = forma ? forma.altura : ehLivro(item) ? 152 + (String(item.titulo).length % 10) * 4 // a planilha não tem a altura do livro
+            const altura = forma ? (p > 1.1 && forma.deitada) || forma.altura : ehLivro(item) ? 152 + (String(item.titulo).length % 10) * 4 // a planilha não tem a altura do livro
                 : normalizar(item.formato) === 'formatinho' ? 142
                 : p > 0.72 ? 186 : 174; // capa mais quadrada é magazine, maior que o americano
             const largura = Math.min(altura * p, 200); // capa deitada
@@ -536,7 +537,7 @@
             const comArte = temCapa(item) && !(box && (item.volumes || [item]).some(ehErotico));
 
             const lombada = document.createElement('div');
-            lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : formaDe(item.formato) ? 'lombada-midia forma-' + formaDe(item.formato) : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
+            lombada.className = `lombada ${box ? 'lombada-box' : livro ? 'lombada-livro' : 'lombada-gibi'} ${comArte ? 'com-capa' : ''}`;
             lombada.style.backgroundColor = cor;
             if (comArte) lombada.style.setProperty('--capa', fundoCapa(item.capa));
             if (comArte && box) {
@@ -547,7 +548,7 @@
             const obra = { el: lombada };
             const ajustar = () => {
                 const t = tamanhoDe(item);
-                const largura = box ? t.largura + 15 : livro ? 32 + (seed % 5) * 3 : FORMAS[formaDe(item.formato)]?.lombada || Math.min(26 + (qtd - 1) * 5, 70); // 15 e 6: bordas do box
+                const largura = box ? t.largura + 15 : livro ? 32 + (seed % 5) * 3 : Math.min(26 + (qtd - 1) * 5, 70); // 15 e 6: bordas do box
                 lombada.style.height = t.altura + (box ? 6 : 0) + 'px';
                 lombada.style.width = largura + 'px';
                 obra.largura = largura + (box ? 6 : 0);
@@ -584,9 +585,11 @@
             capa.setAttribute('aria-label', qtd > 1 ? `${item.titulo}, ${qtd} edições` : String(item.titulo));
             capa.title = item.titulo;
             const soTitulo = `<span class="exposta-titulo" style="background-color:${cor}">${esc(item.titulo)}</span>`;
-            capa.innerHTML = `<span class="exposta-frente ${ehBox(item) ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''} ${formaDe(item.formato) && 'forma-' + formaDe(item.formato)}">${temCapa(item)
+            const frente = temCapa(item)
                 ? `<img src="${esc(miniatura(item.capa))}" alt="" loading="lazy" style="${estiloRecorte(recorteDe(item))}"><span class="selo-origem ${ehFotoReal(item.capa) ? 'selo-real' : ''}">${ehFotoReal(item.capa) ? 'foto real' : 'internet'}</span>`
-                : soTitulo}${seloEdicoes(qtd)}</span><span class="etiqueta">${esc(item.titulo)}</span>`;
+                : soTitulo;
+            const forma = formaDe(item.formato);
+            capa.innerHTML = (forma ? htmlFita(item, frente) : `<span class="exposta-frente ${ehBox(item) ? 'exposta-box' : qtd > 1 ? 'exposta-pilha' : ''}">${frente}${seloEdicoes(qtd)}</span>`) + `<span class="etiqueta">${esc(item.titulo)}</span>`;
             capa.querySelector('img')?.addEventListener('error', e => { // imagem fora do ar
                 e.target.nextElementSibling.remove();
                 e.target.outerHTML = soTitulo;
@@ -595,7 +598,8 @@
             const ajustar = () => {
                 const t = tamanhoDe(item), escala = innerWidth < 640 ? 0.66 : 1; // no celular cabem 3 por prateleira
                 capa.style.width = (obra.largura = Math.round(t.largura * escala) + 12) + 'px'; // 12: respiro entre as capas
-                capa.firstChild.style.height = Math.round(t.altura * escala) + 'px';
+                if (forma) medidasFita(item, t, escala).forEach(([nome, v]) => capa.firstChild.style.setProperty(nome, v));
+                else capa.firstChild.style.height = Math.round(t.altura * escala) + 'px';
             };
             ajustar();
             capa.querySelector('img')?.addEventListener('load', e => medirCapa(item, e.target, ajustar));
@@ -665,6 +669,13 @@
         }
 
         let itemAberto = null;
+        // Filme ou jogo aberto: no lugar da capa vai a fita em 3D
+        function abrirFita(cor) {
+            const area = document.querySelector('#modalConteudo .capa-abrindo');
+            const soTitulo = `<span class="exposta-titulo" style="background-color:${cor}">${esc(itemAberto.titulo)}</span>`;
+            montarFita(area, itemAberto, tamanhoDe(itemAberto), temCapa(itemAberto) ? `<img src="${esc(itemAberto.capa)}" alt="Capa de ${esc(itemAberto.titulo)}" style="${estiloRecorte(recorteDe(itemAberto))}">` : soTitulo);
+            area.querySelector('.fita-frente img')?.addEventListener('error', e => { e.target.outerHTML = soTitulo; });
+        }
         function desenharAlbum() {
             const conteudo = document.getElementById('modalConteudo');
             const album = document.getElementById('albumObra');
@@ -680,6 +691,8 @@
         function atualizarAlbum() {
             if (!obraAberta) return;
             itemAberto = colecao.find(o => itemAberto.codigo ? o.codigo === itemAberto.codigo : String(o.titulo).trim() === obraAberta) || itemAberto;
+            const area = document.querySelector('#modalConteudo .capa-abrindo');
+            if (area?.dataset.verso !== undefined && area.dataset.verso !== fotoDa(itemAberto.codigo, itemAberto.titulo, 'verso')) abrirFita(document.getElementById('modalBoxContainer').style.borderColor);
             desenharAlbum();
         }
 
@@ -771,6 +784,7 @@
 
             conteudo.innerHTML = paginaEsquerda + paginaDireita + '<div id="albumObra" class="md:col-span-2"></div>';
             itemAberto = item;
+            if (daLocadora) abrirFita(corBase);
             desenharAlbum();
             conteudo.scrollTop = 0;
             modal.classList.remove('hidden');

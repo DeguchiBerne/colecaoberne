@@ -144,7 +144,7 @@ async function buscarLista(aoReceber, usarCache = true, comSenha = false) {
 // Minúsculas e sem acentos, para busca ("sênhor" encontra "Senhor")
 const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-// Filmes e jogos da locadora, pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html).
+// Filmes e jogos da locadora, pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html) e FUNDURA (fita.js).
 const FORMATOS_LOCADORA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^(snes|super nintendo)/, gameboy: /^game ?boy/ };
 const formaDe = formato => Object.keys(FORMATOS_LOCADORA).find(f => FORMATOS_LOCADORA[f].test(normalizar(formato))) || '';
 const ehJogo = formato => ['snes', 'gameboy'].includes(formaDe(formato));
