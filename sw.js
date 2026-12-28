@@ -1,9 +1,10 @@
 // Service worker: deixa o site abrir sem internet.
-// Arquivos do próprio site: tenta a rede primeiro (sempre a versão nova) e cai no cache se estiver offline.
+// Arquivos do próprio site: pergunta ao servidor se há versão nova ('no-cache', sem confiar na cópia de 10 minutos do navegador)
+// e cai no cache se estiver offline.
 // A API e o resto (outros domínios) passam direto
 // (a lista de livros já é guardada pelo common.js em localStorage).
 // Ao adicionar ou renomear arquivos, atualize ARQUIVOS e aumente VERSAO.
-const VERSAO = 'v26';
+const VERSAO = 'v27';
 const CACHE = 'biblioteca-' + VERSAO;
 const ARQUIVOS = [
     'index.html', 'acervo.html', 'admin.html', 'manifest.json',
@@ -18,7 +19,7 @@ const ARQUIVOS = [
 ];
 
 self.addEventListener('install', e => {
-    e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+    e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -36,7 +37,7 @@ self.addEventListener('fetch', e => {
 
     if (url.origin === location.origin) {
         e.respondWith(
-            fetch(req)
+            fetch(req, { cache: 'no-cache' })
                 .then(res => {
                     if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); }
                     return res;
