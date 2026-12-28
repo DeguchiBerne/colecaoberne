@@ -1,5 +1,5 @@
 // Cartas do painel admin: muda as quantidades da aba "cartas". As mudanças se juntam na tela e vão todas de uma vez.
-// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, porColecao, cartaPequena, emReais).
+// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, porColecao, cartaPequena, emReais, filtros).
 
 (function painelCartas() {
     const POR_VEZ = 48, MAXIMO = 999; // MAXIMO também está em Planilha.gs (salvarCartas)
@@ -30,17 +30,58 @@
         $('cartasValor').textContent = minhas.length === semValor ? '' : `Valor de mercado das minhas cartas: a partir de ${emReais(minhas.reduce((n, c) => n + c.quantidade * c.valor, 0))}${semValor ? ` (${semValor} sem cotação)` : ''}`;
         $('cartasArea').hidden = false;
         desenhar();
+        consultarPrecos();
+    }
+
+    // Preços: o servidor busca na LigaPokemon e na LigaMagic, uma edição de cada site a cada 10 minutos (Precos.gs)
+    const MINUTOS_POR_EDICAO = 10;
+    function mostrarPrecos({ faltam, total, fim, erros }) {
+        $('precosArea').hidden = false;
+        const feitas = total - faltam;
+        $('precosAviso').textContent = (faltam ? `Atualizando os preços: ${feitas} de ${total} ${total === 1 ? 'edição' : 'edições'}. Pode fechar o painel.`
+            : fim ? `Preços atualizados em ${new Date(fim).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.` : '')
+            + (erros.length ? ` ${[...new Set(erros)].join(' ')}` : '');
+    }
+    async function consultarPrecos() {
+        try {
+            const andamento = await (await fetch(API_URL + '?precos=1')).json();
+            if (Array.isArray(andamento.erros)) mostrarPrecos(andamento); // o servidor antigo não tem: o botão nem aparece
+        } catch (e) { console.warn('Sem o andamento dos preços.', e); }
+    }
+    async function pedirPrecos() {
+        const jogo = $('cartasJogo').value, colecao = $('cartasColecao').value;
+        const senha = await obterSenha(`Atualizar os preços: ${colecao || jogo || 'todas as cartas'}`);
+        if (!senha) return;
+        $('precosAtualizar').disabled = true;
+        $('precosAviso').textContent = 'Pedindo...';
+        try {
+            const resposta = await postar({ acao: 'pedirPrecos', jogo, colecao, senha });
+            if (!resposta.sucesso) { $('precosAviso').textContent = resposta.mensagem || resposta.erro || 'Não consegui pedir os preços.'; return; }
+            mostrarPrecos(resposta.andamento);
+            $('precosAviso').textContent += ` Começa em até ${MINUTOS_POR_EDICAO} minutos.`;
+        } catch (e) {
+            console.error(e);
+            $('precosAviso').textContent = 'Erro ao conectar com a API. Tente de novo.';
+        } finally {
+            $('precosAtualizar').disabled = false;
+        }
+    }
+    function nomearBotaoDePrecos() {
+        $('precosAtualizar').textContent = `💰 Atualizar preços: ${$('cartasColecao').value || $('cartasJogo').value || 'todas as cartas'}`;
     }
 
     function listarColecoes(escolhida = '') {
         const nomes = porColecao(lista.filter(c => !$('cartasJogo').value || c.jogo === $('cartasJogo').value)).map(([nome]) => nome);
         $('cartasColecao').innerHTML = '<option value="">Todas as coleções</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('');
         $('cartasColecao').value = nomes.includes(escolhida) ? escolhida : '';
+        listarEnergias($('cartasEnergia'), lista.filter(c => !$('cartasJogo').value || c.jogo === $('cartasJogo').value), $('cartasEnergia').value);
+        nomearBotaoDePrecos();
     }
 
     function desenhar() {
-        const jogo = $('cartasJogo').value, colecao = $('cartasColecao').value, busca = normalizar($('cartasBusca').value);
+        const jogo = $('cartasJogo').value, colecao = $('cartasColecao').value, busca = normalizar($('cartasBusca').value), energia = $('cartasEnergia').value;
         const achadas = lista.filter(c => (!jogo || c.jogo === jogo) && (!colecao || c.colecao === colecao)
+            && (!energia || c.energia === energia) && naFaixa(c.valor, $('cartasPreco').value)
             && (!busca || normalizar(`${c.nome} ${c.colecao} ${c.numero}`).includes(busca)));
         $('cartasAviso').textContent = achadas.length ? `${achadas.length} ${achadas.length === 1 ? 'carta' : 'cartas'}` : 'Nenhuma carta com essa busca.';
         $('cartasLista').innerHTML = achadas.slice(0, quantas).map(c => `<li data-linha="${c.linha}" class="${mudancas.has(c.linha) ? 'mudou' : ''}">
@@ -96,7 +137,10 @@
     const filtrar = () => { quantas = POR_VEZ; desenhar(); };
     painel.addEventListener('toggle', () => { if (painel.open && !linhas) carregar(); });
     $('cartasJogo').addEventListener('change', () => { listarColecoes(); filtrar(); });
-    $('cartasColecao').addEventListener('change', filtrar);
+    $('cartasColecao').addEventListener('change', () => { nomearBotaoDePrecos(); filtrar(); });
+    $('cartasPreco').innerHTML = opcoesDePreco();
+    ['cartasEnergia', 'cartasPreco'].forEach(id => $(id).addEventListener('change', filtrar));
+    $('precosAtualizar').addEventListener('click', pedirPrecos);
     $('cartasBusca').addEventListener('input', filtrar);
     $('cartasMais').addEventListener('click', () => { quantas += POR_VEZ; desenhar(); });
     $('cartasLista').addEventListener('click', e => {

@@ -526,7 +526,8 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .folha h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-bottom: 8px; overflow: hidden; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--titulo); }
 .ir-para { width: 100%; max-width: 320px; margin: 14px auto 0; padding: 9px 12px; font-size: 0.85rem; }
 .ir-para:not([hidden]) { display: block; }
-.ir-para option { background: #161f4a; color: #fff; }
+.filtro-carta { min-width: 0; max-width: 100%; padding: 6px 10px; font-size: 0.8rem; }
+.ir-para option, .filtro-carta option { background: #161f4a; color: #fff; }
 .colecoes-cartas:empty { display: none; }
 .folha-vazia { padding: 60px 20px; }
 .bolsos { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

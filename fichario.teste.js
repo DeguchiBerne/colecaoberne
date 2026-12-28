@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0] + fs.readFileSync(__dirname + '/fichario.js', 'utf8')
-    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, cartaPequena, curiosidadesDasCartas };', ctx);
+    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, cartaPequena, curiosidadesDasCartas, naFaixa };', ctx);
 const { f } = ctx, igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 assert.strictEqual(f.lerCartas([{ TITULO: 'Batman' }]), null, 'servidor antigo devolve obras');
@@ -13,9 +13,10 @@ const cartas = f.lerCartas([['NOME', 'JOGO', 'COLEÇÃO', 'NUMERO', 'QUANTIDADE'
     ['Weedle', 'Pokémon', 'Caos', 1, 5, 'https://a/high.webp'], ['Kakuna', 'Pokémon', 'Caos', 2, '', 'javascript:alert(1)'],
     ...Array.from({ length: 10 }, (_, i) => ['Carta ' + i, 'Magic', 'Mirage', i, 1, '']), ['', '', '', '', '', '']]);
 assert.strictEqual(cartas.length, 12);
-igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, valor: 0, imagem: 'https://a/high.webp' });
+igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, valor: 0, energia: '', imagem: 'https://a/high.webp' });
 assert.strictEqual(cartas[1].imagem, '');
 igual(f.lerCartas([['JOGO', 'NOME', 'VALOR'], ['Magic', 'A', 1.5], ['Magic', 'B', ''], ['Magic', 'C', '#N/A']]).map(c => c.valor), [1.5, 0, 0]);
+igual([0, 0.99, 1, 9.99, 10, 200, 3095].map(v => ['', '0-1', '1-10', '200-'].map(x => +f.naFaixa(v, x)).join('')), ['1000', '1100', '1010', '1010', '1000', '1001', '1001']);
 igual(f.contarCartas(cartas.slice(0, 2)), { distintas: 1, copias: 5, total: 2, temFaltantes: true });
 const folhas = lista => f.emFolhas(lista).map(p => [p.colecoes.join('+'), p.cartas.length]);
 igual(folhas(cartas), [['Caos', 2], ['Mirage', 9], ['Mirage', 1]]);

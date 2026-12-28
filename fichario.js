@@ -21,6 +21,7 @@ function lerCartas(linhas) {
         nome: String(linha[coluna.nome] ?? '').trim(),
         quantidade: Math.max(0, parseInt(linha[coluna.quantidade], 10) || 0),
         valor: Math.max(0, Number(linha[coluna.valor]) || 0), // menor preço à venda, em reais, por cópia; 0 = sem cotação
+        energia: String(linha[coluna.energia] ?? '').trim(), // do Pokémon; no Magic, a cor
         imagem: /^https:\/\//.test(linha[coluna.imagem]) ? String(linha[coluna.imagem]) : ''
     })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
 }
@@ -50,6 +51,22 @@ function emFolhas(cartas) {
     return folhas;
 }
 
+// Filtros de energia e preço, no fichário e no painel. Faixa de preço: de (inclusive) até (sem incluir), em reais
+const FAIXAS = { '0-1': 'Menos de R$ 1', '1-10': 'R$ 1 a R$ 10', '10-50': 'R$ 10 a R$ 50', '50-200': 'R$ 50 a R$ 200', '200-': 'R$ 200 ou mais' };
+const naFaixa = (valor, faixa) => {
+    if (!FAIXAS[faixa]) return true;
+    const [de, ate] = faixa.split('-');
+    return valor > 0 && valor >= Number(de) && (!ate || valor < Number(ate));
+};
+const opcoesDePreco = () => '<option value="">Todos os preços</option>' + Object.entries(FAIXAS).map(([faixa, nome]) => `<option value="${faixa}">${nome}</option>`).join('');
+// Preenche o <select> com as energias dessas cartas e mantém a escolhida, se ainda existir
+function listarEnergias(campo, cartas, escolhida) {
+    const nomes = [...new Set(cartas.map(c => c.energia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    campo.innerHTML = '<option value="">Todas as energias e cores</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('');
+    campo.value = nomes.includes(escolhida) ? escolhida : '';
+    campo.hidden = !nomes.length;
+}
+
 const emReais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 // Imagem menor, para os bolsos
@@ -77,12 +94,15 @@ let cartas = [];
     let jogo = parametros.get('jogo') || '', colecao = parametros.get('colecao') || '', folha = Math.max(0, parseInt(parametros.get('folha'), 10) - 1 || 0);
     let soMinhas = parametros.get('minhas') === '1', folhas = [], aberta = null;
     $('searchInput').value = parametros.get('q') || '';
+    let energia = parametros.get('energia') || '';
+    $('preco').innerHTML = opcoesDePreco();
+    $('preco').value = parametros.get('preco') in FAIXAS ? parametros.get('preco') : '';
     const telaLarga = matchMedia('(min-width: 900px)');
     const porVez = () => telaLarga.matches ? 2 : 1;
     const milhar = n => n.toLocaleString('pt-BR');
 
     function gravarEstado() {
-        gravarParametros({ q: $('searchInput').value.trim(), jogo, colecao, minhas: soMinhas ? '1' : '', folha: folha ? folha + 1 : '', carta: aberta ? aberta.id + 1 : '' });
+        gravarParametros({ q: $('searchInput').value.trim(), jogo, colecao, energia, preco: $('preco').value, minhas: soMinhas ? '1' : '', folha: folha ? folha + 1 : '', carta: aberta ? aberta.id + 1 : '' });
     }
 
     function desenharSalas() {
@@ -109,6 +129,7 @@ let cartas = [];
     function filtrar() {
         const busca = normalizar($('searchInput').value);
         return cartas.filter(c => (!jogo || c.jogo === jogo) && (!colecao || c.colecao === colecao) && (!soMinhas || c.quantidade)
+            && (!energia || c.energia === energia) && naFaixa(c.valor, $('preco').value)
             && (!busca || normalizar(`${c.nome} ${c.colecao} ${c.numero}`).includes(busca)));
     }
 
@@ -138,6 +159,8 @@ let cartas = [];
 
     function atualizar(manterFolha) {
         if (!manterFolha) folha = 0;
+        listarEnergias($('energia'), cartas.filter(c => !jogo || c.jogo === jogo), energia);
+        energia = $('energia').value;
         const achadas = filtrar();
         folhas = emFolhas(achadas);
         desenharSalas();
@@ -160,7 +183,7 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], [c.jogo === 'Magic' ? 'Cor' : 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
         $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
@@ -173,7 +196,7 @@ let cartas = [];
     }
 
     // Usados pelo Berninho
-    window.entrarNaSala = () => { jogo = colecao = ''; soMinhas = false; atualizar(); };
+    window.entrarNaSala = () => { jogo = colecao = energia = $('preco').value = ''; soMinhas = false; atualizar(); };
     window.surpreender = () => { const minhas = cartas.filter(c => c.quantidade); if (minhas.length) abrirCarta(minhas[Math.floor(Math.random() * minhas.length)]); };
 
     $('salas').addEventListener('click', e => {
@@ -198,6 +221,8 @@ let cartas = [];
         if (bolso) abrirCarta(cartas[bolso.dataset.carta]);
     });
     $('soMinhas').addEventListener('click', () => { soMinhas = !soMinhas; atualizar(); });
+    $('energia').addEventListener('change', e => { energia = e.target.value; atualizar(); });
+    $('preco').addEventListener('change', () => atualizar());
     $('surpresa').addEventListener('click', surpreender);
     $('searchInput').addEventListener('input', () => atualizar());
     $('anterior').addEventListener('click', () => irParaFolha(folha - porVez()));
