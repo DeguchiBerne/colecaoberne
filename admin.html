@@ -52,6 +52,37 @@
         .resizer:hover, .resizing {
             background-color: rgba(243, 212, 138, 0.6);
         }
+
+        /* Celular: a tabela vira cartões e o que importa (achar a obra e mandar a foto) vem primeiro */
+        .so-celular { display: none; }
+        #avisoFoto { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 60; padding: 12px; text-align: center; }
+        #avisoFoto:empty { display: none; }
+        @media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+            .so-celular { display: revert; }
+            .so-computador, #tabelaCabecalho, #tabelaCorpo .item-lote { display: none; }
+            body { padding-bottom: 9.5rem; } /* espaço do Berninho */
+            #wrapperAdmin { display: flex; flex-direction: column; }
+            #wrapperAdmin > * { order: 2; }
+            #wrapperAdmin > .primeiro-no-celular { order: 1; }
+            #searchInput { font-size: 16px; } /* menor que isso, o iPhone dá zoom ao tocar */
+            #containerTabelaGerencial { background: none; border: 0; box-shadow: none; overflow: visible; margin-bottom: 1.5rem; }
+            #tabelaAcervo { display: block; }
+            #tabelaCorpo { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+            #tabelaCorpo tr { display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto 1fr; gap: 4px 12px; padding: 12px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); }
+            #tabelaCorpo td { display: none; height: auto; padding: 0; overflow: visible; white-space: normal; text-align: left; }
+            #tabelaCorpo td:nth-child(2) { display: block; grid-row: 1 / 3; width: auto !important; text-align: center; }
+            #tabelaCorpo td:nth-child(2) img { width: 84px; height: 118px; object-fit: contain; border: 0; box-shadow: none; }
+            #tabelaCorpo td:nth-child(2) span { font-size: 11px; }
+            #tabelaCorpo td:nth-child(3), #tabelaCorpo td:last-child { display: block; }
+            #tabelaCorpo td:nth-child(3) { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+            #tabelaCorpo td:nth-child(3) small { font-size: 0.75rem; font-weight: 400; color: #fcd9a0; }
+            #tabelaCorpo td:last-child { align-self: end; }
+            #tabelaCorpo td[colspan] { display: block; grid-column: 1 / 3; text-align: center; }
+            #tabelaCorpo .acoes { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+            #tabelaCorpo .acoes button { min-height: 44px; padding: 0 14px; font-size: 0.8rem; }
+            #tabelaCorpo .acoes .foto { flex: 1 0 100%; }
+            .paginacao button { min-width: 44px; min-height: 44px; }
+        }
     </style>
 </head>
 <body class="tema-biblioteca min-h-screen p-4 sm:p-6 pb-28 relative text-slate-100">
@@ -153,7 +184,7 @@
             </div>
 
             <!-- Painel de Ações em Lote -->
-            <div class="painel p-4 mb-6 space-y-3">
+            <div class="so-computador painel p-4 mb-6 space-y-3">
                 <div class="flex items-center justify-between border-b border-amber-700/30 pb-2">
                     <span class="titulo text-sm font-bold">⚡ Painel de Ações em Lote</span>
                     <span id="contadorSelecionados" class="text-[11px] text-amber-400">Nenhum item selecionado</span>
@@ -179,10 +210,11 @@
             </div>
 
             <!-- Barra de Busca Global e Paginação -->
-            <div class="flex flex-col lg:flex-row gap-3 mb-4 items-center justify-between painel p-3">
+            <div id="barraBusca" class="primeiro-no-celular flex flex-col lg:flex-row gap-3 mb-4 items-center justify-between painel p-3">
                 <div class="w-full lg:w-96">
                     <input type="text" id="searchInput" aria-label="Buscar pelo título" placeholder="Buscar estritamente pelo Título da obra..." 
                         class="w-full px-4 py-2.5 rounded-lg bg-stone-950 border border-amber-700/60 text-white text-xs focus:outline-none focus:border-amber-400 shadow-inner">
+                    <label class="so-celular mt-3 text-sm text-amber-100"><input type="checkbox" id="soSemFoto" class="accent-amber-500 w-5 h-5 align-middle mr-2">Só capas sem a minha foto</label>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
                     <div class="flex items-center gap-2 text-xs text-amber-200">
@@ -194,12 +226,12 @@
                         </select>
                         <span>por página</span>
                     </div>
-                    <div id="paginacaoControles" class="flex items-center gap-1"></div>
+                    <div class="paginacao flex items-center gap-1"></div>
                 </div>
             </div>
 
             <!-- Filtro de Formato e Exibição de Colunas -->
-            <div class="painel p-4 mb-6 space-y-4">
+            <div class="primeiro-no-celular painel p-4 mb-6 space-y-4">
                 <div>
                     <div class="flex items-center justify-between border-b border-amber-700/30 pb-2 mb-2">
                         <span class="titulo text-sm font-bold">🏷️ Filtrar por Formato</span>
@@ -208,7 +240,7 @@
                     <div id="formatosFiltroContainer" class="flex flex-wrap gap-2 text-xs"></div>
                 </div>
 
-                <div>
+                <div class="so-computador">
                     <div class="flex items-center justify-between border-b border-amber-700/30 pb-2 mb-2">
                         <span class="titulo text-sm font-bold">☑️ Selecione as Colunas Opcionais para Exibir</span>
                         <button onclick="limparColunasVisiveis()" class="text-[11px] text-amber-400 hover:text-amber-100 underline">Desmarcar Todas</button>
@@ -218,15 +250,17 @@
             </div>
 
             <!-- Tabela Gerencial -->
-            <div id="containerTabelaGerencial" class="painel overflow-hidden">
+            <div id="containerTabelaGerencial" class="primeiro-no-celular painel overflow-hidden">
                 <div class="overflow-x-auto">
                     <table id="tabelaAcervo" class="w-full text-left border-collapse text-xs">
                         <thead id="tabelaCabecalho"></thead>
                         <tbody id="tabelaCorpo" class="divide-y divide-amber-700/30 text-amber-50"></tbody>
                     </table>
                 </div>
+                <div class="so-celular"><div class="paginacao flex items-center justify-center gap-1 mt-4"></div></div>
             </div>
         </div>
+        <p id="avisoFoto" role="status" class="painel text-sm text-white"></p>
 
         <div id="loading" class="text-center text-amber-200 py-20 text-sm">Carregando dados do acervo...</div>
     </div>
@@ -559,10 +593,12 @@
 
         function aplicarFiltros() {
             const termoTitulo = normalizar(document.getElementById('searchInput').value);
+            const soSemFoto = document.getElementById('soSemFoto').checked;
 
             const filtrados = colecao.filter(item => {
                 let matchTitulo = termoTitulo === '' || normalizar(item.TITULO).includes(termoTitulo);
                 if (!matchTitulo) return false;
+                if (soSemFoto && ehFotoReal(item.CAPA)) return false;
 
                 if (formatosSelecionados.size > 0) {
                     let fmtItem = item.FORMATO ? item.FORMATO.toString().trim() : 'Indefinido';
@@ -616,11 +652,8 @@
         }
 
         function renderizarControlesPaginacao(totalPaginas) {
-            const container = document.getElementById('paginacaoControles');
-            if (totalPaginas <= 1) {
-                container.innerHTML = '';
-                return;
-            }
+            const escrever = html => document.querySelectorAll('.paginacao').forEach(p => { p.innerHTML = html; });
+            if (totalPaginas <= 1) return escrever('');
 
             let html = `<button onclick="mudarPagina(${paginaAtual - 1})" ${paginaAtual === 1 ? 'disabled' : ''} aria-label="Página anterior" class="px-2.5 py-1 bg-stone-950 border border-amber-700/60 rounded text-xs text-amber-200 disabled:opacity-40">&larr;</button>`;
             
@@ -634,12 +667,15 @@
             }
 
             html += `<button onclick="mudarPagina(${paginaAtual + 1})" ${paginaAtual === totalPaginas ? 'disabled' : ''} aria-label="Próxima página" class="px-2.5 py-1 bg-stone-950 border border-amber-700/60 rounded text-xs text-amber-200 disabled:opacity-40">&rarr;</button>`;
-            container.innerHTML = html;
+            escrever(html);
         }
 
         function mudarPagina(novaPagina) {
             paginaAtual = novaPagina;
             aplicarFiltros();
+            // No celular os botões também ficam no fim da lista: volta ao começo dela
+            const lista = document.getElementById('tabelaAcervo');
+            if (lista.getBoundingClientRect().top < 0) lista.scrollIntoView();
         }
 
         function renderizarTabela(dados) {
@@ -697,6 +733,9 @@
                             <img src="${esc(capaUrl)}" class="w-8 h-12 object-cover rounded shadow border border-amber-700/40 mx-auto" alt="">
                             ${item.CAPA ? `<span class="text-[9px] ${ehFotoReal(capaUrl) ? 'text-emerald-400' : 'text-amber-300'}">${ehFotoReal(capaUrl) ? 'foto real' : 'internet'}</span>` : ''}
                         </td>`;
+                    } else if (chave === 'TITULO') {
+                        const detalhes = [item.FORMATO, item.EDICAO, item.ANO, item.ADQUIRIDO && 'tenho: ' + item.ADQUIRIDO].filter(Boolean).join(' · ');
+                        htmlCorpo += `<td class="p-3 text-amber-100" title="${esc(tituloObra)}">${esc(tituloObra)}<small class="so-celular"><br>${esc(detalhes)}</small></td>`;
                     } else {
                         let valorChave = itemOrig[chave] !== undefined ? itemOrig[chave] : (item[chave] !== undefined ? item[chave] : '');
                         htmlCorpo += `<td class="p-3 text-amber-100" title="${esc(valorChave)}">${esc(valorChave)}</td>`;
@@ -705,7 +744,8 @@
 
                 htmlCorpo += `
                     <td class="p-3 text-center">
-                        <div class="flex items-center justify-center gap-1.5">
+                        <div class="acoes flex items-center justify-center gap-1.5">
+                            <button onclick="enviarCapa(colecao[${posicao}], this)" class="foto so-celular botao botao-destaque">📷 ${ehFotoReal(item.CAPA) ? 'Trocar minha foto' : 'Mandar minha foto'}</button>
                             ${numerosDe(item.ADQUIRIDO).length > 1 ? `<button onclick="abrirAlbum(colecao[${posicao}])" class="px-2 py-0.5 bg-amber-700 hover:bg-amber-600 text-white rounded font-medium transition text-[11px]">Álbum</button>` : ''}
                             <button onclick="abrirModalEditar(colecao[${posicao}])" class="px-2 py-0.5 bg-fuchsia-800 hover:bg-fuchsia-700 text-white rounded font-medium transition text-[11px]">Editar</button>
                             <button onclick="excluirLivro(colecao[${posicao}])" class="px-2 py-0.5 bg-rose-900 hover:bg-rose-800 text-white rounded font-medium transition text-[11px]">Excluir</button>
@@ -972,6 +1012,11 @@
             aplicarFiltros();
         });
         
+        document.getElementById('soSemFoto').addEventListener('change', () => {
+            paginaAtual = 1;
+            aplicarFiltros();
+        });
+
         // Filtros vindos da URL (cada valor é validado antes de ser usado)
         const params = lerParametros();
         document.getElementById('searchInput').value = (params.get('q') || '').slice(0, 100);

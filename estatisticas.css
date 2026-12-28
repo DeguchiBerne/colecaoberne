@@ -81,3 +81,16 @@
 .viz-chip:hover { color: var(--text-primary); }
 .viz-chip[aria-pressed="true"] { color: var(--destaque-texto); background: var(--destaque); border-color: var(--botao-borda); }
 .viz-rolagem .viz-tabela td.viz-quebra { white-space: normal; max-width: 420px; }
+
+/* Celular: faltantes, qualidade e lixeira viram fichas, com o nome inteiro da obra */
+@media (max-width: 767px), (orientation: landscape) and (max-height: 500px) {
+    .viz-rolagem .viz-tabela, .viz-rolagem .viz-tabela td { display: block; }
+    .viz-rolagem .viz-tabela tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--grid); }
+    .viz-rolagem .viz-tabela tr:first-child { display: none; }
+    .viz-rolagem .viz-tabela td { height: auto; max-width: 100%; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; color: var(--text-secondary); }
+    .viz-rolagem .viz-tabela td:first-child { flex: 1 0 100%; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .viz-rolagem .viz-tabela td:last-child { margin-left: auto; }
+    .viz-rolagem .viz-tabela td:last-child button { min-height: 44px; padding: 0 12px; }
+    .viz-faltantes td:nth-child(3)::before { content: 'Faltam: '; }
+    .viz-rolagem .viz-faltantes td:nth-child(4), .viz-rolagem .viz-faltantes td:nth-child(6) { display: none; }
+}
