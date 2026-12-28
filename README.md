@@ -26,7 +26,8 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | `salas.js` | Salas temáticas da estante: nome, frase e regra de cada uma. Teste: `node salas.teste.js` |
 | `colecoes.js` | Obras que são volumes da mesma coleção e viram um box só na estante. Teste: `node colecoes.teste.js` |
 | `fichario.js` | Fichário: salas por jogo, coleções com progresso, folhas e a carta em 3D. Quantidade 0 na aba `cartas` = carta que falta; `VALOR` = menor preço à venda na Liga (LigaPokemon, LigaMagic) de uma cópia, em reais; `ENERGIA` = energia do Pokémon ou cor da carta de Magic. Teste: `node fichario.teste.js` |
-| `cartas.js` | Quantidades das cartas no painel: junta as mudanças e grava todas de uma vez na aba `cartas`. Também pede a atualização dos preços (`appscript/Precos.gs`, pela coluna `LIGA`) |
+| `cartas.js` | Quantidades das cartas no painel: junta as mudanças e grava todas de uma vez na aba `cartas`. Também anota o pedido de atualizar os preços |
+| `ferramentas/atualizar-precos.js` | Roda no computador: busca na Liga os preços pedidos no painel (coluna `LIGA`) e grava na aba `cartas`. Teste: `node ferramentas/precos.teste.js` |
 | `lixeira.js` | Lista e restaura obras excluídas |
 | `appscript/` | Cópia do código do Apps Script (backend) e testes |
 

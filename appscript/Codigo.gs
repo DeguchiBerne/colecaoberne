@@ -53,6 +53,7 @@ function doPost(e) {
       if (dados.acao === "lote") return criarRespostaCORS(processarLote(dados, sheet));
       if (dados.acao === "salvarCartas") return criarRespostaCORS(salvarCartas(dados, ss));
       if (dados.acao === "pedirPrecos") return criarRespostaCORS(pedirPrecos(dados, ss));
+      if (dados.acao === "gravarPrecos") return criarRespostaCORS(gravarPrecos(dados, ss));
 
       // Processa o upload da imagem para o Drive se houver dados em Base64
       var urlCapaFinal = dados.capa || dados.urlCapa || "";
