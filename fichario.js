@@ -122,6 +122,11 @@ let cartas = [];
         // Fora do ar ou ainda sem imagem: fica o nome, que está atrás dela
         $('folhas').querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove()));
         $('contagem').textContent = folhas.length ? `Folha ${folha + 1}${vista.length > 1 ? ` e ${folha + 2}` : ''} de ${folhas.length}` : '';
+        $('irPara').hidden = folhas.length <= porVez();
+        $('irPara').innerHTML = folhas.map((_, i) => i).filter(i => i % porVez() === 0).map(i => {
+            const [primeira, ...outras] = new Set(folhas.slice(i, i + porVez()).flatMap(f => f.colecoes));
+            return `<option value="${i}" ${i === folha ? 'selected' : ''}>Folha ${i + 1} · ${esc(primeira)}${outras.length ? ` e mais ${outras.length}` : ''}</option>`;
+        }).join('');
         $('anterior').disabled = !folha;
         $('proxima').disabled = folha + porVez() >= folhas.length;
         gravarEstado();
@@ -137,8 +142,9 @@ let cartas = [];
         avisarSemResultado(cartas.length > 0 && !achadas.length);
     }
 
-    function virarFolha(direcao) {
-        folha += direcao * porVez();
+    function irParaFolha(destino) {
+        const direcao = Math.sign(destino - folha);
+        folha = destino;
         desenharFolhas();
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('folhas').animate([{ opacity: 0.2, transform: `translateX(${direcao * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
     }
@@ -189,15 +195,16 @@ let cartas = [];
     $('soMinhas').addEventListener('click', () => { soMinhas = !soMinhas; atualizar(); });
     $('surpresa').addEventListener('click', surpreender);
     $('searchInput').addEventListener('input', () => atualizar());
-    $('anterior').addEventListener('click', () => virarFolha(-1));
-    $('proxima').addEventListener('click', () => virarFolha(1));
+    $('anterior').addEventListener('click', () => irParaFolha(folha - porVez()));
+    $('proxima').addEventListener('click', () => irParaFolha(folha + porVez()));
+    $('irPara').addEventListener('change', e => irParaFolha(Number(e.target.value)));
     $('fecharCarta').addEventListener('click', fecharCarta);
     $('modalDetalhes').addEventListener('click', e => { if (e.target === e.currentTarget) fecharCarta(); });
     tornarModalAcessivel('modalDetalhes', fecharCarta, 'Carta');
     telaLarga.addEventListener('change', () => desenharFolhas());
     // Setas do teclado e o dedo viram a folha
     document.addEventListener('keydown', e => {
-        if (aberta || e.target.matches('input') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        if (aberta || e.target.matches('input, select') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
         $(e.key === 'ArrowLeft' ? 'anterior' : 'proxima').click();
     });
     let toque = null;
@@ -216,7 +223,7 @@ let cartas = [];
         if (jogo && !cartas.some(c => c.jogo === jogo)) jogo = '';
         if (colecao && !cartas.some(c => c.colecao === colecao)) colecao = '';
         const n = contarCartas(cartas);
-        $('total').textContent = milhar(n.copias);
+        $('total').textContent = `${milhar(n.copias)} cartas.`;
         $('carregando').hidden = true;
         $('fichario').hidden = false;
         atualizar(true);
