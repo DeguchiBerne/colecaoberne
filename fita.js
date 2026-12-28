@@ -1,8 +1,8 @@
 // Obras de frente em três dimensões (frente, lado e topo). As da locadora, abertas, também giram e mostram o verso.
 // O desenho de cada forma está em temas.css (.fita). Depende de common.js.
-const FUNDURA = { vhs: 25, dvd: 14, bluray: 13, snes: 26, gameboy: 22 }; // na escala da estante
+const FUNDURA = { vhs: 25, dvd: 14, bluray: 13, snes: 26, gameboy: 22 }; // na escala da estante. Fora da lista (carta do fichário): 1
 
-const medidasFita = (item, { largura, altura }, escala, fundura = FUNDURA[formaDe(item.formato)]) =>
+const medidasFita = (item, { largura, altura }, escala, fundura = FUNDURA[formaDe(item.formato)] ?? 1) =>
     [['--l', largura], ['--a', altura], ['--p', fundura]].map(([nome, v]) => [nome, Math.round(v * escala) + 'px']);
 
 // frente: html da capa, que cobre a frente inteira da caixa. Sem foto do verso, ele é a própria capa escurecida com os dados.

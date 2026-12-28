@@ -40,10 +40,22 @@ const FALAS_BERNINHO = {
             'Assoprar o cartucho não consertava nada: o que ajudava era tirar e encaixar de novo.'
         ]
     },
+    tcg: {
+        ola: 'É hora do duelo! Eu sou o Berninho, o duelista da casa. Quer ajuda para folhear o fichário?',
+        menu: 'Sua vez de jogar! O que você quer fazer?',
+        chegada: 'Chegamos ao salão das cartas! Escolha uma mesa e abra o fichário.',
+        vazio: 'Comprei, comprei e não veio nada com isso. Quer que eu limpe a busca?',
+        fatos: [
+            'Magic: The Gathering, de 1993, foi criado por Richard Garfield, um professor de matemática. É considerado o primeiro card game colecionável moderno.',
+            'As primeiras cartas de Pokémon saíram no Japão em outubro de 1996.',
+            'Lorcana é o caçula do fichário: foi lançado em 2023.',
+            'Embaralhar sete vezes, daquele jeito de cascata, já basta para misturar bem um baralho de 52 cartas.'
+        ]
+    },
     admin: {
         ola: 'Acesso liberado. Eu sou o Berninho, o administrador. Quer ajuda com o painel?',
         menu: 'Sistema no ar. O que vamos resolver?',
-        chegada: 'Bem-vindo ao escritório! Daqui eu cuido da biblioteca, da banca e da locadora. Mexa com calma!',
+        chegada: 'Bem-vindo ao escritório! Daqui eu cuido da biblioteca, da banca, da locadora e das cartas. Mexa com calma!',
         vazio: 'Nenhum registro encontrado. Confira o título e tente de novo.',
         fatos: [
             'Em 1947, a equipe do computador Mark II achou uma mariposa presa na máquina e colou o inseto no diário: "primeiro caso real de um bug encontrado".',
@@ -82,7 +94,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 (function iniciarBerninho() {
     if (typeof document === 'undefined') return; // teste no Node
     const noPainel = !!document.getElementById('wrapperAdmin');
-    const noAcervo = !noPainel && !!document.getElementById('searchInput');
+    const noAcervo = !noPainel && !!document.getElementById('searchInput'), noFichario = !!document.getElementById('fichario');
     const lembrar = (chave, valor) => { try { localStorage.setItem(chave, valor); } catch (e) { /* sem espaço: só não lembra */ } };
     const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -184,7 +196,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     }
     let contados = [];
     function curiosidade() {
-        const todos = [...falas().fatos, ...curiosidadesDoAcervo(acervo(), noAcervo ? tema() : '')];
+        const todos = [...falas().fatos, ...(noFichario ? curiosidadesDasCartas(cartas) : curiosidadesDoAcervo(acervo(), noAcervo ? tema() : ''))];
         let novos = todos.filter(f => !contados.includes(f));
         if (!novos.length) { contados = []; novos = todos; }
         const fato = novos[Math.floor(Math.random() * novos.length)];
@@ -205,14 +217,17 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             ['Fazer um backup', () => mostrar('button[onclick*="json"]', 'Este botão baixa uma cópia completa do acervo. O CSV ao lado abre no Excel.')]
         ] : noAcervo ? [
             ['Como eu busco?', () => {
-                mostrar('#searchInput', 'Escreva aqui o título, o estilo ou a edição. Nem precisa de acento!' + (document.querySelector('#formatFilters button') ? ' Os botões logo abaixo filtram por formato.' : ''),
+                mostrar('#searchInput', (noFichario ? 'Escreva aqui o nome da carta, a coleção ou o número.' : 'Escreva aqui o título, o estilo ou a edição.') + ' Nem precisa de acento!' + (document.querySelector('#formatFilters button') ? ' Os botões logo abaixo filtram por formato.' : ''),
                     [['Quero buscar', () => { calar(); document.getElementById('searchInput').focus(); }], VOLTAR]);
             }],
-            ...(document.querySelector('#salas button') ? [tema() === 'biblioteca' ? ['O que são os setores?', () => mostrar('#salas', 'Cada setor junta os livros de um estilo literário. Clique em um para entrar.')] : ['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
-            ['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')],
+            ...(noFichario ? [
+                ['O que são as salas?', () => mostrar('#salas', 'Cada sala é um jogo. Clique em uma para ver só as cartas dele e escolher a coleção.')],
+                ['Como vejo uma carta?', () => mostrar('.fichario', 'Clique em uma carta para tirá-la do bolso e ver o verso. As apagadas são as que ainda faltam.')]
+            ] : document.querySelector('#salas button') ? [tema() === 'biblioteca' ? ['O que são os setores?', () => mostrar('#salas', 'Cada setor junta os livros de um estilo literário. Clique em um para entrar.')] : ['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
+            ...(noFichario ? [] : [['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')]]),
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. E na Locadora, os filmes e os videogames.')],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. E no TCG, as cartas de Pokémon e Magic.')],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);
@@ -261,6 +276,13 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
         else if (!semNada && vazio && !quieto()) calar();
         vazio = semNada;
     };
+
+    // No celular ele encolhe enquanto a estante passa por trás dele
+    const movel = document.querySelector('.movel');
+    const pintarDiscreto = () => raiz.classList.toggle('berninho-discreto', movelAtras && balao.hidden);
+    let movelAtras = false;
+    if (movel) new IntersectionObserver(([e]) => { movelAtras = e.isIntersecting; pintarDiscreto(); }, { root: document, rootMargin: '-85% 0px 0px 0px' }).observe(movel);
+    new MutationObserver(pintarDiscreto).observe(balao, { attributes: true, attributeFilter: ['hidden'] });
 
     // Ao chegar em um ambiente diferente do anterior, comenta uma vez por visita
     function comentarTroca() {

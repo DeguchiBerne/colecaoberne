@@ -1,0 +1,239 @@
+// Fichário de cartas (fichario.html): salas por jogo, folhas de 9 bolsos e a carta em 3D.
+// Os dados vêm da aba "cartas" da planilha (?cartas=1). Depende de common.js e fita.js.
+// juntas: coleções com poucas cartas dividem a mesma folha, em vez de cada uma começar a sua.
+// Jogo novo: acrescente aqui e coloque as cartas na aba. Jogo sem cartas aparece como "Em breve".
+const JOGOS = {
+    'Pokémon': { frase: 'As que faltam ficam apagadas no bolso.', verso: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' },
+    'Magic': { juntas: true, frase: 'Edições clássicas, em ordem de lançamento.', verso: 'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg' },
+    'Lorcana': { frase: 'As cartas ainda estão chegando.', verso: '' }
+};
+const BOLSOS = 9;
+
+// Linhas da aba (a primeira é o cabeçalho) => cartas. Não depende da ordem das colunas.
+function lerCartas(linhas) {
+    if (!Array.isArray(linhas) || !Array.isArray(linhas[0])) return null; // o servidor antigo devolve a lista de obras
+    const coluna = Object.fromEntries(linhas[0].map((nome, i) => [normalizar(nome), i]));
+    return linhas.slice(1).map(linha => ({
+        jogo: String(linha[coluna.jogo] ?? '').trim(),
+        colecao: String(linha[coluna.colecao] ?? '').trim(),
+        numero: String(linha[coluna.numero] ?? '').trim(),
+        nome: String(linha[coluna.nome] ?? '').trim(),
+        quantidade: Math.max(0, parseInt(linha[coluna.quantidade], 10) || 0),
+        imagem: /^https:\/\//.test(linha[coluna.imagem]) ? String(linha[coluna.imagem]) : ''
+    })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
+}
+
+// Só há o que completar (temFaltantes) quando a aba também lista as cartas que faltam, com quantidade 0
+function contarCartas(cartas) {
+    const minhas = cartas.filter(c => c.quantidade);
+    return { distintas: minhas.length, copias: minhas.reduce((n, c) => n + c.quantidade, 0), total: cartas.length, temFaltantes: minhas.length < cartas.length };
+}
+
+// Coleções na ordem da aba: [[nome, cartas], ...]
+function porColecao(cartas) {
+    const grupos = new Map();
+    cartas.forEach(c => grupos.has(c.colecao) ? grupos.get(c.colecao).push(c) : grupos.set(c.colecao, [c]));
+    return [...grupos];
+}
+
+function emFolhas(cartas) {
+    const folhas = [];
+    porColecao(cartas).forEach(([colecao, lista]) => lista.forEach((carta, i) => {
+        const atual = folhas.at(-1);
+        const cabe = atual && atual.cartas.length < BOLSOS && (i || (JOGOS[carta.jogo]?.juntas && atual.cartas[0].jogo === carta.jogo));
+        if (!cabe) return folhas.push({ colecoes: [colecao], cartas: [carta] });
+        atual.cartas.push(carta);
+        if (!i) atual.colecoes.push(colecao);
+    }));
+    return folhas;
+}
+
+// Imagem menor, para os bolsos
+const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/');
+
+// Curiosidades que o Berninho conta (berninho.js)
+function curiosidadesDasCartas(cartas) {
+    if (!cartas.length) return [];
+    const geral = contarCartas(cartas), fatos = [];
+    const jogos = Object.keys(JOGOS).map(j => [j, contarCartas(cartas.filter(c => c.jogo === j)).copias]).filter(([, n]) => n);
+    fatos.push(`O fichário do Berne tem ${geral.copias} cartas: ${jogos.map(([j, n]) => `${n} de ${j}`).join(' e ')}.`);
+    const maisRepetida = cartas.reduce((a, b) => b.quantidade > a.quantidade ? b : a);
+    if (maisRepetida.quantidade > 1) fatos.push(`A carta mais repetida daqui é "${maisRepetida.nome}", com ${maisRepetida.quantidade} cópias. Alguém quer trocar?`);
+    const [perto] = porColecao(cartas).map(([nome, lista]) => [nome, contarCartas(lista)]).filter(([, n]) => n.temFaltantes)
+        .sort((a, b) => b[1].distintas / b[1].total - a[1].distintas / a[1].total);
+    if (perto) fatos.push(`A coleção mais perto de fechar é "${perto[0]}": ${perto[1].distintas} de ${perto[1].total} cartas.`);
+    return fatos;
+}
+
+let cartas = [];
+(function abrirFichario() {
+    if (typeof document === 'undefined') return; // teste no Node
+    const $ = id => document.getElementById(id);
+    const parametros = lerParametros();
+    let jogo = parametros.get('jogo') || '', colecao = parametros.get('colecao') || '', folha = Math.max(0, parseInt(parametros.get('folha'), 10) - 1 || 0);
+    let soMinhas = parametros.get('minhas') === '1', folhas = [], aberta = null;
+    $('searchInput').value = parametros.get('q') || '';
+    const telaLarga = matchMedia('(min-width: 900px)');
+    const porVez = () => telaLarga.matches ? 2 : 1;
+    const milhar = n => n.toLocaleString('pt-BR');
+
+    function gravarEstado() {
+        gravarParametros({ q: $('searchInput').value.trim(), jogo, colecao, minhas: soMinhas ? '1' : '', folha: folha ? folha + 1 : '', carta: aberta ? aberta.id + 1 : '' });
+    }
+
+    function desenharSalas() {
+        $('salas').innerHTML = Object.entries(JOGOS).map(([nome, { frase }]) => {
+            const n = contarCartas(cartas.filter(c => c.jogo === nome));
+            return `<button type="button" class="painel sala-jogo" data-jogo="${esc(nome)}" aria-pressed="${jogo === nome}" ${n.total ? '' : 'disabled'}>
+                <span class="titulo">${esc(nome)}</span><span>${esc(frase)}</span>
+                <b>${n.total ? `${milhar(n.copias)} cartas, ${milhar(n.distintas)} diferentes` : 'Em breve'}</b></button>`;
+        }).join('');
+    }
+
+    function desenharColecoes() {
+        const lista = jogo ? porColecao(cartas.filter(c => c.jogo === jogo)) : [];
+        $('colecoes').innerHTML = !lista.length ? '' : `<button type="button" class="botao" data-colecao="" aria-pressed="${!colecao}">Todas</button>` + lista.map(([nome, l]) => {
+            const n = contarCartas(l), parte = Math.round(n.distintas / n.total * 100);
+            return `<button type="button" class="botao" data-colecao="${esc(nome)}" aria-pressed="${colecao === nome}">${esc(nome)}
+                <small>${n.temFaltantes ? `${n.distintas} de ${n.total}` : n.distintas}</small>${n.temFaltantes ? `<span class="progresso" style="--parte:${parte}%"></span>` : ''}</button>`;
+        }).join('');
+        const temFaltantes = contarCartas(cartas.filter(c => (!jogo || c.jogo === jogo) && (!colecao || c.colecao === colecao))).temFaltantes;
+        $('soMinhas').hidden = !temFaltantes;
+        $('soMinhas').setAttribute('aria-pressed', soMinhas);
+    }
+
+    function filtrar() {
+        const busca = normalizar($('searchInput').value);
+        return cartas.filter(c => (!jogo || c.jogo === jogo) && (!colecao || c.colecao === colecao) && (!soMinhas || c.quantidade)
+            && (!busca || normalizar(`${c.nome} ${c.colecao} ${c.numero}`).includes(busca)));
+    }
+
+    const htmlBolso = c => !c ? '<span class="bolso"></span>' : `<button type="button" class="bolso ${c.quantidade ? '' : 'falta'}" data-carta="${c.id}" title="${esc(c.nome)}"
+        aria-label="${esc(`${c.nome}, ${c.colecao}${c.numero ? ' nº ' + c.numero : ''}, ${c.quantidade ? c.quantidade + (c.quantidade > 1 ? ' cópias' : ' cópia') : 'falta'}`)}">
+        <span class="bolso-nome">${esc(c.nome)}</span>${c.imagem ? `<img src="${esc(cartaPequena(c.imagem))}" alt="" loading="lazy">` : ''}
+        ${c.quantidade > 1 ? `<b class="bolso-copias">x${c.quantidade}</b>` : ''}${c.quantidade ? '' : '<b class="bolso-falta">falta</b>'}</button>`;
+
+    function desenharFolhas() {
+        folha = Math.max(0, Math.min(folha, folhas.length - 1));
+        folha -= folha % porVez();
+        const vista = folhas.slice(folha, folha + porVez());
+        $('folhas').innerHTML = !vista.length ? '<p class="folha-vazia">Nenhuma carta por aqui.</p>' : vista.map((f, i) => `<section class="folha" aria-label="Folha ${folha + i + 1}">
+            <h2 title="${esc(f.colecoes.join(' · '))}">${esc(f.colecoes.join(' · '))}</h2><div class="bolsos">${Array.from({ length: BOLSOS }, (_, j) => htmlBolso(f.cartas[j])).join('')}</div></section>`).join('');
+        // Fora do ar ou ainda sem imagem: fica o nome, que está atrás dela
+        $('folhas').querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove()));
+        $('contagem').textContent = folhas.length ? `Folha ${folha + 1}${vista.length > 1 ? ` e ${folha + 2}` : ''} de ${folhas.length}` : '';
+        $('anterior').disabled = !folha;
+        $('proxima').disabled = folha + porVez() >= folhas.length;
+        gravarEstado();
+    }
+
+    function atualizar(manterFolha) {
+        if (!manterFolha) folha = 0;
+        const achadas = filtrar();
+        folhas = emFolhas(achadas);
+        desenharSalas();
+        desenharColecoes();
+        desenharFolhas();
+        avisarSemResultado(cartas.length > 0 && !achadas.length);
+    }
+
+    function virarFolha(direcao) {
+        folha += direcao * porVez();
+        desenharFolhas();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('folhas').animate([{ opacity: 0.2, transform: `translateX(${direcao * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    }
+
+    function abrirCarta(c) {
+        aberta = c;
+        const verso = JOGOS[c.jogo]?.verso;
+        const item = { codigo: 'carta', titulo: c.nome, formato: c.jogo, edicao: c.colecao, capa: c.imagem };
+        fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
+        montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
+        $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], ['Cópias', c.quantidade || 'Ainda falta']].filter(([, v]) => v);
+        $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+        $('modalDetalhes').classList.remove('hidden');
+        gravarEstado();
+    }
+    function fecharCarta() {
+        aberta = null;
+        $('modalDetalhes').classList.add('hidden');
+        gravarEstado();
+    }
+
+    // Usados pelo Berninho
+    window.entrarNaSala = () => { jogo = colecao = ''; soMinhas = false; atualizar(); };
+    window.surpreender = () => { const minhas = cartas.filter(c => c.quantidade); if (minhas.length) abrirCarta(minhas[Math.floor(Math.random() * minhas.length)]); };
+
+    $('salas').addEventListener('click', e => {
+        const nome = e.target.closest('[data-jogo]')?.dataset.jogo;
+        if (!nome) return;
+        jogo = jogo === nome ? '' : nome; // clicar de novo mostra todos os jogos
+        colecao = '';
+        atualizar();
+        $('salas').querySelector(`[data-jogo="${CSS.escape(nome)}"]`).focus();
+    });
+    $('colecoes').addEventListener('click', e => {
+        const botao = e.target.closest('[data-colecao]');
+        if (!botao) return;
+        const rolagem = $('colecoes').scrollLeft;
+        colecao = botao.dataset.colecao;
+        atualizar();
+        $('colecoes').scrollLeft = rolagem;
+        $('colecoes').querySelector(`[data-colecao="${CSS.escape(colecao)}"]`).focus({ preventScroll: true });
+    });
+    $('folhas').addEventListener('click', e => {
+        const bolso = e.target.closest('[data-carta]');
+        if (bolso) abrirCarta(cartas[bolso.dataset.carta]);
+    });
+    $('soMinhas').addEventListener('click', () => { soMinhas = !soMinhas; atualizar(); });
+    $('surpresa').addEventListener('click', surpreender);
+    $('searchInput').addEventListener('input', () => atualizar());
+    $('anterior').addEventListener('click', () => virarFolha(-1));
+    $('proxima').addEventListener('click', () => virarFolha(1));
+    $('fecharCarta').addEventListener('click', fecharCarta);
+    $('modalDetalhes').addEventListener('click', e => { if (e.target === e.currentTarget) fecharCarta(); });
+    tornarModalAcessivel('modalDetalhes', fecharCarta, 'Carta');
+    telaLarga.addEventListener('change', () => desenharFolhas());
+    // Setas do teclado e o dedo viram a folha
+    document.addEventListener('keydown', e => {
+        if (aberta || e.target.matches('input') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        $(e.key === 'ArrowLeft' ? 'anterior' : 'proxima').click();
+    });
+    let toque = null;
+    $('folhas').addEventListener('touchstart', e => { toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    $('folhas').addEventListener('touchend', e => {
+        if (!toque) return;
+        const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) $(dx > 0 ? 'anterior' : 'proxima').click();
+    }, { passive: true });
+
+    let mostrou = false;
+    function receber(linhas) {
+        const lidas = lerCartas(linhas);
+        if (!lidas) return false;
+        cartas = lidas;
+        if (jogo && !cartas.some(c => c.jogo === jogo)) jogo = '';
+        if (colecao && !cartas.some(c => c.colecao === colecao)) colecao = '';
+        const n = contarCartas(cartas);
+        $('total').textContent = milhar(n.copias);
+        $('carregando').hidden = true;
+        $('fichario').hidden = false;
+        atualizar(true);
+        if (!mostrou && parametros.get('carta')) { const c = cartas[parametros.get('carta') - 1]; if (c) abrirCarta(c); }
+        return mostrou = true;
+    }
+    (async () => {
+        const guardado = localStorage.getItem('cartasCache');
+        try { if (guardado) receber(JSON.parse(guardado)); } catch (e) { localStorage.removeItem('cartasCache'); }
+        try {
+            const texto = await (await fetch(API_URL + '?cartas=1')).text();
+            if (texto === guardado) return;
+            if (!receber(JSON.parse(texto))) throw new Error('Resposta sem as cartas.');
+            try { localStorage.setItem('cartasCache', texto); } catch (e) { /* cache cheio: segue sem */ }
+        } catch (erro) {
+            console.warn('Falha ao buscar as cartas.', erro);
+            if (!mostrou) $('carregando').textContent = 'Não consegui abrir o fichário agora. Tente de novo em instantes.';
+        }
+    })();
+})();
