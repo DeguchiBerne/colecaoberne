@@ -112,3 +112,39 @@ function abrirAlbum(item) {
     document.body.append(dlg);
     dlg.showModal();
 }
+
+// Foto da capa direto do cartão, no celular: o aparelho oferece câmera ou galeria.
+// Troca só a célula CAPA (ação "lote"), sem regravar o resto da linha da planilha.
+function enviarCapa(item, botao) {
+    const avisar = texto => { document.getElementById('avisoFoto').textContent = texto; };
+    const arquivo = el('input', 'hidden');
+    arquivo.type = 'file';
+    arquivo.accept = 'image/*';
+    arquivo.addEventListener('cancel', () => arquivo.remove());
+    arquivo.addEventListener('change', async () => {
+        arquivo.remove();
+        if (!arquivo.files[0]) return;
+        const senha = await obterSenha('Enviar foto');
+        if (!senha) return;
+        botao.disabled = true;
+        avisar(`Enviando a foto de "${item.TITULO}"...`);
+        try {
+            const imagemBase64 = (await comprimirImagem(arquivo.files[0], 500, 0.85)).split(',')[1];
+            const foto = await postar({ acao: 'salvarFoto', codigo: item.CODIGO, numero: 'capa', imagemBase64, senha });
+            if (!foto.sucesso) throw new Error(foto.erro || foto.mensagem);
+            const troca = await postar({ acao: 'lote', itens: [item._original], campoAlvo: 'CAPA', novoValor: foto.url, senha });
+            if (!troca.sucesso) throw new Error(troca.erro || troca.mensagem);
+            item._original.CAPA = item.CAPA = foto.url; // a próxima gravação compara com a planilha já atualizada
+            try { sessionStorage.setItem('acervoPainel', JSON.stringify(listaBruta)); } catch (e) { /* cache cheio: segue sem */ }
+            aplicarFiltros();
+            avisar(`Foto de "${item.TITULO}" enviada.`);
+        } catch (e) {
+            avisar(`Não enviei a foto de "${item.TITULO}": ${e.message || 'não consegui abrir a imagem'}`);
+        }
+        botao.disabled = false;
+        const mostrado = document.getElementById('avisoFoto').textContent;
+        setTimeout(() => { if (document.getElementById('avisoFoto').textContent === mostrado) avisar(''); }, 6000);
+    });
+    document.body.append(arquivo);
+    arquivo.click();
+}

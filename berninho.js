@@ -194,9 +194,11 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
 
     function menu() {
         const abrir = (painel, mensagem) => () => { document.querySelector(painel).open = true; mostrar(painel + ' summary', mensagem); };
+        const noCelular = noPainel && !document.getElementById('loteValor').offsetParent;
         const ajuda = noPainel ? [
+            ...(noCelular ? [['Mandar uma foto', () => mostrar('#searchInput', 'Busque o título aqui. No cartão da obra, o botão da câmera troca a capa. Nas coleções, o Álbum guarda uma foto por número.')]] : []),
             ['Editar uma obra', () => mostrar('#searchInput', 'Busque aqui pelo título. Na linha da obra ficam os botões Editar e Excluir e, nas coleções, o Álbum.')],
-            ['Mudar várias de uma vez', () => mostrar('#loteValor', 'Marque as obras na tabela, escolha a categoria e escreva o valor aqui. O botão Aplicar em Lote muda todas as marcadas.')],
+            ...(noCelular ? [] : [['Mudar várias de uma vez', () => mostrar('#loteValor', 'Marque as obras na tabela, escolha a categoria e escreva o valor aqui. O botão Aplicar em Lote muda todas as marcadas.')]]),
             ['O que falta comprar?', abrir('#painelFaltantes', 'Aqui estão os números que faltam em cada coleção.')],
             ['O que precisa de conserto?', abrir('#painelQualidade', 'Aqui aparecem os cadastros com dados estranhos ou incompletos.')],
             ['Excluí sem querer!', abrir('#painelLixeira', 'Calma! As obras excluídas ficam aqui e podem ser restauradas.')],

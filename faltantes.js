@@ -44,7 +44,7 @@ function renderizarFaltantes(dados) {
     resumo.append(copiar);
     alvo.append(resumo);
 
-    const tabela = el('table', 'viz-tabela');
+    const tabela = el('table', 'viz-tabela viz-faltantes');
     const cab = el('tr');
     ['Obra', 'Formato', 'Faltam', 'Qtd', 'Completa', 'Custo estimado', ''].forEach(c => cab.append(el('th', '', c)));
     tabela.append(cab);
