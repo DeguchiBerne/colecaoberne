@@ -191,6 +191,7 @@
             discoteca: { nome: 'Discoteca do Berne', frase: 'LPs e CDs para ouvir do começo ao fim. Baixe a agulha e aumente o volume!', total: 'Discos na discoteca', caixas: true }
         };
         let ambiente = 'banca';
+        const contar = n => `${n} ${ambiente === 'discoteca' ? 'disco' : 'obra'}${n === 1 ? '' : 's'}`;
         const obrasDaqui = () => colecao.filter(o => ambienteDe(o.formato) === ambiente);
         const emBreve = () => colecao.length > 0 && !obrasDaqui().length; // ambiente ainda sem nada na planilha
         const salasDaqui = () => SALAS.filter(s => (s.ambiente || 'banca') === ambiente);
@@ -237,6 +238,7 @@
             document.getElementById('tituloAla').innerText = document.getElementById('letreiro').innerText = nome;
             document.getElementById('fraseAla').innerText = frase;
             document.getElementById('rotuloTotal').innerText = total;
+            if (ambiente === 'discoteca') document.getElementById('dicaEstante').innerText = 'Clique em um disco para tirá-lo da jukebox.';
         }
 
         async function carregarDados() {
@@ -366,10 +368,10 @@
                     return `<button type="button" onclick="entrarNaSala('${sala.id}')" class="card-sala painel shrink-0 w-36 lg:w-auto p-3 text-center transition">
                         <span class="flex justify-center h-24 mb-2">${tres.map((o, i) => `<img src="${esc(miniatura(o.capa))}" alt="" loading="lazy" class="h-20 w-14 object-cover rounded shadow border border-black/50" style="margin-left:${i ? -22 : 0}px; transform:rotate(${(i - 1) * 7}deg)">`).join('')}</span>
                         <span class="block text-xs font-bold text-slate-100">${esc(sala.nome)}</span>
-                        <span class="block text-[11px] text-slate-300">${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}</span>
+                        <span class="block text-[11px] text-slate-300">${contar(obras.length)}</span>
                     </button>`;
                 }).join('');
-            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a estante inteira</h2><div class="flex ${!AMBIENTES[ambiente].caixas ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
+            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a ${ambiente === 'discoteca' ? 'jukebox' : 'estante'} inteira</h2><div class="flex ${!AMBIENTES[ambiente].caixas ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
         }
 
         function entrarNaSala(id) {
@@ -441,7 +443,7 @@
             const dadosPagina = filtrados.slice(inicio, fim);
 
             if (filtrados.length > 0) {
-                statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na estante, com ${obras.length} obras` : filtrados.length === 1 ? 'obra' : 'obras'} (Página ${paginaAtual + 1} de ${totalPaginas})`;
+                statusExibicao.innerHTML = `Mostrando <strong class="text-amber-300">${inicio + 1}</strong> a <strong class="text-amber-300">${fim}</strong> de <strong class="text-amber-300">${filtrados.length}</strong> ${filtrados.length < obras.length ? `na ${ambiente === 'discoteca' ? 'jukebox' : 'estante'}, com ${contar(obras.length)}` : contar(filtrados.length).split(' ')[1]} (Página ${paginaAtual + 1} de ${totalPaginas})`;
             } else {
                 statusExibicao.innerText = emBreve() ? 'Em breve: os títulos ainda estão chegando.' : 'Nenhuma obra encontrada com os critérios informados.';
             }
