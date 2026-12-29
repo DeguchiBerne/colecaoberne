@@ -1,6 +1,6 @@
-// Obras de frente em três dimensões (frente, lado e topo). As da locadora, abertas, também giram e mostram o verso.
+// Obras de frente em três dimensões (frente, lado e topo). As da locadora e da discoteca, abertas, também giram e mostram o verso.
 // O desenho de cada forma está em temas.css (.fita). Depende de common.js.
-const FUNDURA = { vhs: 25, dvd: 14, bluray: 13, snes: 26, gameboy: 22 }; // na escala da estante. Fora da lista (carta do fichário): 1
+const FUNDURA = { vhs: 25, dvd: 14, bluray: 13, snes: 26, gameboy: 22, lp: 4, cd: 10 }; // na escala da estante. Fora da lista (carta do fichário): 1
 
 const medidasFita = (item, { largura, altura }, escala, fundura = FUNDURA[formaDe(item.formato)] ?? 1) =>
     [['--l', largura], ['--a', altura], ['--p', fundura]].map(([nome, v]) => [nome, Math.round(v * escala) + 'px']);

@@ -7,7 +7,7 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | Arquivo | Para quê |
 |---|---|
 | `index.html` | Portal: escolhe entre Visitante e Área Restrita |
-| `acervo.html` | Estante pública, com três ambientes que só mostram o que é deles: `?ambiente=biblioteca` (livros), `banca` (quadrinhos) e `locadora` (filmes e jogos). O `FORMATO` da obra decide (`ambienteDe`, em `common.js`) |
+| `acervo.html` | Estante pública, com quatro ambientes que só mostram o que é deles: `?ambiente=biblioteca` (livros), `banca` (quadrinhos), `locadora` (filmes e jogos) e `discoteca` (LPs e CDs). O `FORMATO` da obra decide (`ambienteDe`, em `common.js`) |
 | `fichario.html` | Fichário de cartas (Pokémon, Magic, Lorcana), em folhas de 9 bolsos. Lê a aba `cartas` da planilha |
 | `admin.html` | Painel de gestão: CRUD, ações em lote, estatísticas, lista de faltantes, qualidade dos dados, exportação CSV/JSON |
 
@@ -16,8 +16,8 @@ Catálogo web da biblioteca pessoal (HTML, CSS e JavaScript puros, sem build). O
 | Arquivo | Conteúdo |
 |---|---|
 | `common.js` | URL da API, escape de HTML, contagem de volumes, busca sem acento, cache local, diálogo de senha, helpers de acessibilidade e de filtros na URL |
-| `temas.css` | Os quatro visuais: biblioteca antiga (livros), banca de jornal (quadrinhos), locadora dos anos 90 (filmes e jogos) e salão de cartas (TCG), com móveis, lombadas e álbum |
-| `moveis/` | Desenhos da estante, da banca e da locadora, em topo, prateleira (repetida) e base, e o fichário aberto |
+| `temas.css` | Os cinco visuais: biblioteca antiga (livros), banca de jornal (quadrinhos), locadora dos anos 90 (filmes e jogos) salão de cartas (TCG) e loja de discos (LPs e CDs), com móveis, lombadas e álbum |
+| `moveis/` | Desenhos da estante, da banca, da locadora e da jukebox, em topo, prateleira (repetida) e base, e o fichário aberto |
 | `album.js` | Álbum do painel: uma foto por edição da coleção; no celular, também o envio da foto da capa |
 | `estatisticas.js` / `.css` | Gráficos do painel (feitos em HTML/CSS) |
 | `faltantes.js` | Lista de faltantes ("o que comprar") |

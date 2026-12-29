@@ -58,7 +58,11 @@ const SALAS = [
     { id: 'dvd', nome: 'DVD', frase: 'Aperte Play e apague a luz.', ambiente: 'locadora',
         regra: o => formaDe(o.formato) === 'dvd' },
     { id: 'blu-ray', nome: 'Blu-ray', frase: 'Os clássicos em alta definição.', ambiente: 'locadora',
-        regra: o => formaDe(o.formato) === 'bluray' }
+        regra: o => formaDe(o.formato) === 'bluray' },
+    { id: 'lps', nome: 'LPs', frase: 'Tire o pó do disco e baixe a agulha com cuidado.', ambiente: 'discoteca',
+        regra: o => formaDe(o.formato) === 'lp' },
+    { id: 'cds', nome: 'CDs', frase: 'Setenta e quatro minutos sem virar o lado.', ambiente: 'discoteca',
+        regra: o => formaDe(o.formato) === 'cd' }
 ];
 
 // item com as chaves em minúsculas, como no acervo.html

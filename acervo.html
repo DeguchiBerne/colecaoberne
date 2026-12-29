@@ -187,7 +187,8 @@
         const AMBIENTES = {
             biblioteca: { nome: 'Biblioteca do Berne', frase: 'Livros de capa de couro, poeira e lamparina.', total: 'Livros na biblioteca' },
             banca: { nome: 'Banca do Berne', frase: 'Gibis fresquinhos, direto da banca da esquina.', total: 'Obras na banca' },
-            locadora: { nome: 'Locadora do Berne', frase: 'Filmes, videogames e ficha para mais uma partida. Rebobine antes de devolver!', total: 'Títulos na locadora' }
+            locadora: { nome: 'Locadora do Berne', frase: 'Filmes, videogames e ficha para mais uma partida. Rebobine antes de devolver!', total: 'Títulos na locadora', caixas: true },
+            discoteca: { nome: 'Discoteca do Berne', frase: 'LPs e CDs para ouvir do começo ao fim. Baixe a agulha e aumente o volume!', total: 'Discos na discoteca', caixas: true }
         };
         let ambiente = 'banca';
         const obrasDaqui = () => colecao.filter(o => ambienteDe(o.formato) === ambiente);
@@ -200,7 +201,7 @@
         let ver = ''; // vazio = o jeito padrão de cada ambiente
         // Na banca as revistas ficam de frente; na biblioteca, de lombada (menos no celular)
         const verPadrao = () => ambiente === 'biblioteca' && !matchMedia('(max-width: 640px)').matches ? 'lombadas' : 'capas';
-        const verAtual = () => ambiente === 'locadora' ? 'capas' : ver || verPadrao(); // a locadora só mostra as caixas em 3D
+        const verAtual = () => AMBIENTES[ambiente].caixas ? 'capas' : ver || verPadrao(); // locadora e discoteca só mostram as caixas em 3D
         const minimoBox = 10; // a partir de 10 edições a coleção vira um box
         const itensPorPagina = 100;
 
@@ -211,13 +212,15 @@
         ];
 
         const ehLivro = item => ambienteDe(item.formato) === 'biblioteca';
-        // Tamanho das caixas de filmes e jogos na prateleira. A largura é a da capa (proporcao: só até ela carregar).
+        // Tamanho das caixas de filmes, jogos e discos na prateleira. A largura é a da capa (proporcao: só até ela carregar).
         const FORMAS = {
             vhs: { altura: 194, proporcao: 0.58 },
             dvd: { altura: 180, proporcao: 0.7 },
             bluray: { altura: 160, proporcao: 0.8 },
             snes: { altura: 180, deitada: 124, proporcao: 1.43 }, // a caixa americana é deitada; a japonesa, em pé
-            gameboy: { altura: 125, proporcao: 1 } // a japonesa é menor: alturaGameBoy
+            gameboy: { altura: 125, proporcao: 1 }, // a japonesa é menor: alturaGameBoy
+            lp: { altura: 194, proporcao: 1 }, // na escala dos outros não caberia na prateleira
+            cd: { altura: 118, proporcao: 1 }
         };
         const couros = ['#a8433a', '#4c8259', '#456a9e', '#96602f', '#87496f', '#7a6a58', '#b5842f'];
 
@@ -366,7 +369,7 @@
                         <span class="block text-[11px] text-slate-300">${obras.length} ${obras.length === 1 ? 'obra' : 'obras'}</span>
                     </button>`;
                 }).join('');
-            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a estante inteira</h2><div class="flex ${ambiente !== 'locadora' ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
+            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a estante inteira</h2><div class="flex ${!AMBIENTES[ambiente].caixas ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
         }
 
         function entrarNaSala(id) {
@@ -427,7 +430,7 @@
             const obras = filtrar();
             const filtrados = juntarColecoes(obras, colecao);
             aplicarTema();
-            document.getElementById('btnVer').style.display = ambiente === 'locadora' ? 'none' : '';
+            document.getElementById('btnVer').style.display = AMBIENTES[ambiente].caixas ? 'none' : '';
             document.getElementById('btnVer').innerText = verAtual() === 'capas' ? '📚 Ver lombadas' : '🖼️ Ver capas';
 
             const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
@@ -786,13 +789,13 @@
                         <div class="space-y-2 text-xs sm:text-sm">
             `;
 
-            const daLocadora = ambienteDe(item.formato) === 'locadora'; // filme e jogo mostram só o ano, a versão e a marcação (coluna RARIDADE)
+            const emCaixa = formaDe(item.formato), disco = ehDisco(item.formato); // filme, jogo e disco mostram só o ano, a versão e a marcação (coluna RARIDADE); o disco, também o gênero
             for (let [chave, valor] of Object.entries(item)) {
-                if (daLocadora && !['ano', 'edicao'].includes(chave) && !(chave === 'raridade' && /^(original|camelo)/.test(normalizar(valor)))) continue;
+                if (emCaixa && !['ano', 'edicao', disco && 'estilo literário'].includes(chave) && !(chave === 'raridade' && /^(original|camelo)/.test(normalizar(valor)))) continue;
                 if (['titulo', 'formato', 'custo', 'capa', 'codigo'].includes(chave)) continue;
                 if (/^#(NAME\?|N\/A|REF!|VALUE!|DIV\/0!|NUM!|NULL!|ERROR!)$/.test(valor)) continue; // erro de fórmula da planilha
                 if (valor !== undefined && valor !== null && valor !== '') {
-                    let nomeChave = (daLocadora && { edicao: 'VERSÃO', raridade: 'MARCAÇÃO' }[chave]) || chave.replace(/_/g, ' ').toUpperCase();
+                    let nomeChave = (emCaixa && { edicao: 'VERSÃO', raridade: 'MARCAÇÃO', 'estilo literário': 'GÊNERO' }[chave]) || chave.replace(/_/g, ' ').toUpperCase();
                     paginaDireita += `
                         <div class="bg-white/90 p-2.5 rounded border border-amber-900/10 flex justify-between gap-2 shadow-sm">
                             <span class="font-bold text-slate-600 text-[10px] uppercase">${esc(nomeChave)}:</span>
@@ -810,7 +813,7 @@
 
             conteudo.innerHTML = paginaEsquerda + paginaDireita + '<div id="albumObra" class="md:col-span-2"></div>';
             itemAberto = item;
-            if (daLocadora) abrirFita(corBase);
+            if (emCaixa) abrirFita(corBase);
             desenharAlbum();
             conteudo.scrollTop = 0;
             modal.classList.remove('hidden');
