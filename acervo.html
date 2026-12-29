@@ -628,7 +628,7 @@
             if (!forma && !box) capa.firstChild.style.setProperty('--plastico', cor);
             const obra = { el: capa };
             const ajustar = () => {
-                const t = tamanhoDe(item), escala = innerWidth < 640 ? 0.66 : 1; // no celular cabem 3 por prateleira
+                const t = tamanhoDe(item), escala = matchMedia(forma ? '(max-width: 799px), (max-height: 499px)' : '(max-width: 639px)').matches ? 0.66 : 1; // no celular cabem 3 por prateleira; disco, fita e filme encolhem também no celular deitado (mesma medida no temas.css)
                 capa.style.width = (obra.largura = Math.round(t.largura * escala) + 12) + 'px'; // 12: respiro entre as capas
                 medidasFita(item, t, escala, fundura).forEach(([nome, v]) => capa.firstChild.style.setProperty(nome, v));
             };
