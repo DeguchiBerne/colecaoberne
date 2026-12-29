@@ -190,7 +190,7 @@ let cartas = [];
         const direcao = Math.sign(destino - folha);
         folha = destino;
         desenharFolhas();
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('folhas').animate([{ opacity: 0.2, transform: `translateX(${direcao * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('folhas').querySelectorAll('.folha').forEach(f => f.animate([{ opacity: 0.2, transform: `translateX(${direcao * 40}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }));
     }
 
     function abrirCarta(c) {

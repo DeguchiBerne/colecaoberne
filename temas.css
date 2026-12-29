@@ -521,16 +521,17 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .colecoes-cartas .botao { position: relative; flex: none; overflow: hidden; }
 .colecoes-cartas small { opacity: 0.85; }
 .progresso { position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, #6ee7a0 var(--parte), rgba(0, 0, 0, 0.45) 0); }
-.fichario { display: flex; justify-content: center; max-width: 1080px; margin: 24px auto 0; padding: 14px; background: linear-gradient(#27356f, #161f4a); border: 2px solid var(--borda); border-radius: 14px; touch-action: pan-y; }
-.folha { display: flex; flex-direction: column; flex: 1; min-width: 0; max-width: 520px; padding: 12px; background: linear-gradient(100deg, #1b1d29, #2a2d3d 60%, #1b1d29); border-radius: 6px; }
-.folha + .folha { margin-left: 14px; }
-.folha h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-bottom: 8px; overflow: hidden; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--titulo); }
+/* As medidas em % seguem o desenho: a folha vai da beirada até as argolas. Se o conteúdo for mais alto, o desenho estica junto */
+.fichario { display: flex; align-items: stretch; max-width: 1180px; margin: 24px auto 0; background: url('moveis/fichario.webp') 0 0 / 100% 100% no-repeat; touch-action: pan-y; }
+.folha { display: flex; flex-direction: column; flex: none; width: 36%; margin: 4.3% 0 5.2% 7%; }
+.folha + .folha { margin-left: 14%; }
+.folha h2 { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-bottom: 8px; overflow: hidden; text-align: center; font-size: 0.85rem; font-weight: 700; color: var(--titulo); }
 .ir-para { width: 100%; max-width: 320px; margin: 14px auto 0; padding: 9px 12px; font-size: 0.85rem; }
 .ir-para:not([hidden]) { display: block; }
 .filtro-carta { min-width: 0; max-width: 100%; padding: 6px 10px; font-size: 0.8rem; }
 .ir-para option, .filtro-carta option { background: #161f4a; color: #fff; }
 .colecoes-cartas:empty { display: none; }
-.folha-vazia { padding: 60px 20px; }
+.folha-vazia { width: 36%; margin-left: 7%; padding: 28% 0; text-align: center; }
 .bolsos { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .bolso { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 6px; background: #11131c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
 .bolso img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
@@ -557,8 +558,6 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .carta-aberta dt { opacity: 0.8; }
 .carta-aberta dd { font-weight: 700; text-align: right; }
 @media (max-width: 639px) {
-    .fichario { padding: 6px; }
-    .folha { padding: 8px 6px; }
     .bolsos { gap: 5px; }
     .colecoes-cartas { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; }
     .salas-jogos { grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -569,6 +568,14 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
     .carta-aberta h2 { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .bolso img { transition: none; } .bolso:hover img { transform: none; } }
+
+/* Uma folha por vez (o mesmo corte de fichario.js): só a metade direita do fichário, com as argolas à esquerda */
+@media (max-width: 899px) {
+    .fichario { max-width: 600px; background-size: 200% 100%; background-position: 100% 0; }
+    .folha, .folha-vazia { width: 78%; margin-left: 11%; }
+    .folha { margin-block: 7% 8%; }
+    .folha-vazia { padding-block: 54%; }
+}
 
 /* Banner da Loja do Berne, no alto à direita das páginas do visitante */
 .banner-loja { position: absolute; top: 12px; right: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 10px; height: 56px; padding: 0 16px 0 10px; overflow: hidden; border: 2px solid #ff3df2; border-radius: 10px; background: linear-gradient(120deg, #0a0730, #1b1172); box-shadow: 0 0 10px rgba(255, 61, 242, 0.55), inset 0 0 8px rgba(38, 214, 255, 0.45); color: #fff; line-height: 1.2; }

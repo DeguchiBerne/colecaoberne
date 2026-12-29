@@ -4,7 +4,7 @@
 // A API e o resto (outros domínios) passam direto
 // (a lista de livros já é guardada pelo common.js em localStorage).
 // Ao adicionar ou renomear arquivos, atualize ARQUIVOS e aumente VERSAO.
-const VERSAO = 'v54';
+const VERSAO = 'v55';
 const CACHE = 'biblioteca-' + VERSAO;
 const ARQUIVOS = [
     'index.html', 'acervo.html', 'fichario.html', 'admin.html', 'manifest.json',
@@ -13,7 +13,7 @@ const ARQUIVOS = [
     'FAVCON.jpg', 'bibliofundo.jpg', 'fundo-banca.jpg', 'fundo-locadora.jpg', 'fundo-tcg.jpg', 'fundo-escritorio.jpg', 'fundo-escritorio-em-pe.jpg', 'entrada-deitada.jpg', 'entrada-em-pe.jpg', 'AREARESTRITA.jpg', 'VISITANTE.jpg',
     'moveis/estante-topo.jpg', 'moveis/estante-prateleira.jpg', 'moveis/estante-base.jpg',
     'moveis/banca-topo.jpg', 'moveis/banca-prateleira.jpg', 'moveis/banca-base.jpg',
-    'moveis/locadora-topo.jpg', 'moveis/locadora-prateleira.jpg', 'moveis/locadora-base.jpg',
+    'moveis/locadora-topo.jpg', 'moveis/locadora-prateleira.jpg', 'moveis/locadora-base.jpg', 'moveis/fichario.webp',
     'berninho/biblioteca.webp', 'berninho/banca.webp', 'berninho/locadora.webp', 'berninho/tcg.webp', 'berninho/admin.webp', 'berninho/vendedor.webp',
     'fontes/charm.woff2', 'fontes/sacramento.woff2', 'fontes/luckiest-guy.woff2', 'fontes/metamorphous.woff2', 'textura-couro.jpg', 'icon-192.png'
 ];
