@@ -52,7 +52,11 @@ const SALAS = [
     { id: 'super-nintendo', nome: 'Super Nintendo', frase: 'Assopre o cartucho e aperte Start.', ambiente: 'locadora',
         regra: o => formaDe(o.formato) === 'snes' },
     { id: 'game-boy', nome: 'Game Boy', frase: 'Quatro pilhas e a viagem inteira pela frente.', ambiente: 'locadora',
-        regra: o => formaDe(o.formato) === 'gameboy' }
+        regra: o => formaDe(o.formato) === 'gameboy' },
+    { id: 'dvd', nome: 'DVD', frase: 'Aperte Play e apague a luz.', ambiente: 'locadora',
+        regra: o => formaDe(o.formato) === 'dvd' },
+    { id: 'blu-ray', nome: 'Blu-ray', frase: 'Os clássicos em alta definição.', ambiente: 'locadora',
+        regra: o => formaDe(o.formato) === 'bluray' }
 ];
 
 // item com as chaves em minúsculas, como no acervo.html
