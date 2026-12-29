@@ -4,7 +4,7 @@
 // A API e o resto (outros domínios) passam direto
 // (a lista de livros já é guardada pelo common.js em localStorage).
 // Ao adicionar ou renomear arquivos, atualize ARQUIVOS e aumente VERSAO.
-const VERSAO = 'v50';
+const VERSAO = 'v51';
 const CACHE = 'biblioteca-' + VERSAO;
 const ARQUIVOS = [
     'index.html', 'acervo.html', 'fichario.html', 'admin.html', 'manifest.json',

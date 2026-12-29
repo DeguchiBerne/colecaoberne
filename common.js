@@ -80,8 +80,8 @@ let capasDaInternet = {};
 const capaDe = (titulo, capa) => String(capa || '').startsWith('http') ? capa : (capasDaInternet[String(titulo ?? '').trim()] || capa || '');
 // Versão pequena (200px) da capa, nas lojas que oferecem; nas outras, a própria capa
 const miniatura = url => String(url).replace(/(\.vtex(?:assets|img)\.com(?:\.br)?\/arquivos\/ids\/\d+)\//, '$1-200-auto/');
-// Foto enviada pelo painel fica no Drive; qualquer outro endereço é imagem da internet.
-const ehFotoReal = url => /^https:\/\/(lh\d+\.googleusercontent|drive\.google)\.com\//.test(url);
+// Foto enviada pelo painel fica no Drive, e as minhas guardadas no site começam com "real-"; qualquer outro endereço é imagem da internet.
+const ehFotoReal = url => /^https:\/\/((lh\d+\.googleusercontent|drive\.google)\.com|colecaoberne\.vercel\.app\/capas\/real-)/.test(url);
 const seloCapa = url => !String(url || '').startsWith('http') ? '' : ehFotoReal(url)
     ? '<span class="absolute top-0 inset-x-0 rounded-t bg-emerald-800/90 text-white text-[11px] font-bold text-center py-1">Foto real do meu exemplar</span>'
     : '<span class="absolute top-0 inset-x-0 rounded-t bg-black/80 text-amber-300 text-[11px] font-bold text-center py-1">Imagem da internet, não é minha foto</span>';
@@ -147,6 +147,8 @@ const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f
 // Filmes e jogos da locadora, pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html) e FUNDURA (fita.js).
 const FORMATOS_LOCADORA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^(snes|super nintendo)/, gameboy: /^game ?boy/ };
 const formaDe = formato => Object.keys(FORMATOS_LOCADORA).find(f => FORMATOS_LOCADORA[f].test(normalizar(formato))) || '';
+// Altura da caixa de Game Boy na estante, em mm: a americana é quadrada (125); a japonesa é pequena (90 x 105) ou média (97 x 121)
+const alturaGameBoy = proporcao => proporcao > 0.95 ? 125 : proporcao > 0.83 ? 105 : 121;
 const ehJogo = formato => ['snes', 'gameboy'].includes(formaDe(formato));
 // Em que ambiente do site a obra fica. O nome é também o da classe tema-* (temas.css).
 const ambienteDe = formato => formaDe(formato) ? 'locadora' : normalizar(formato) === 'livro' ? 'biblioteca' : 'banca';

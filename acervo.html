@@ -217,7 +217,7 @@
             dvd: { altura: 180, proporcao: 0.7 },
             bluray: { altura: 160, proporcao: 0.8 },
             snes: { altura: 180, deitada: 124, proporcao: 1.43 }, // a caixa americana é deitada; a japonesa, em pé
-            gameboy: { altura: 124, proporcao: 1 }
+            gameboy: { altura: 125, proporcao: 1 } // a japonesa é menor: alturaGameBoy
         };
         const couros = ['#a8433a', '#4c8259', '#456a9e', '#96602f', '#87496f', '#7a6a58', '#b5842f'];
 
@@ -519,9 +519,9 @@
 
         // Tamanho em pé na prateleira: o formato dá a altura e a capa dá a largura
         function tamanhoDe(item) {
-            const forma = FORMAS[formaDe(item.formato)];
+            const nomeForma = formaDe(item.formato), forma = FORMAS[nomeForma];
             const p = proporcaoDe(item);
-            const altura = forma ? (p > 1.1 && forma.deitada) || forma.altura : ehLivro(item) ? 152 + (String(item.titulo).length % 10) * 4 // a planilha não tem a altura do livro
+            const altura = nomeForma === 'gameboy' ? alturaGameBoy(p) : forma ? (p > 1.1 && forma.deitada) || forma.altura : ehLivro(item) ? 152 + (String(item.titulo).length % 10) * 4 // a planilha não tem a altura do livro
                 : normalizar(item.formato) === 'formatinho' ? 142
                 : p > 0.72 ? 186 : 174; // capa mais quadrada é magazine, maior que o americano
             const largura = Math.min(altura * p, 200); // capa deitada
