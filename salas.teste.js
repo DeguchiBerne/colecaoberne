@@ -12,7 +12,7 @@ assert.strictEqual(em({ titulo: 'Super-homem 2ª série' }), 'superman');
 assert.strictEqual(em({ titulo: 'Solaris', formato: 'Livro', 'estilo literário': 'Terror' }), 'setor-terror');
 assert.strictEqual(em({ titulo: 'Cosmos', formato: 'livro', 'estilo literário': 'Não-Ficção' }), 'setor-nao-ficcao');
 assert.strictEqual(em({ titulo: 'George', formato: 'livro', 'estilo literário': 'Infantil / Ficção Científica' }), 'setor-ficcao-cientifica,setor-infantil');
-assert.strictEqual(em({ titulo: 'A Hora do Pesadelo', formato: 'VHS', 'estilo literário': 'Terror' }), '');
+assert.strictEqual(em({ titulo: 'A Hora do Pesadelo', formato: 'VHS', 'estilo literário': 'Terror' }), 'vhs');
 assert.strictEqual(em({ titulo: 'Super Mario World', formato: 'SNES', 'estilo literário': 'Aventura' }), 'super-nintendo');
 assert.strictEqual(em({ titulo: 'Tetris', formato: 'Game Boy' }), 'game-boy');
 const ambientes = { Livro: 'biblioteca', americano: 'banca', formatinho: 'banca', '': 'banca', VHS: 'locadora', 'DVD duplo': 'locadora', 'Blu-ray': 'locadora', bluray: 'locadora', SNES: 'locadora', 'Super Nintendo': 'locadora', Gameboy: 'locadora', 'Game Boy Color': 'locadora' };
