@@ -243,6 +243,8 @@ body.tema-locadora #stat-total { padding-top: 0.6rem; line-height: 1.2; } /* o a
 .tema-locadora .movel-base { aspect-ratio: 1280 / 114; min-height: 40px; background-image: url('moveis/locadora-base.jpg'); }
 .tema-locadora .alavanca-lateral { background: #b3126c; border-color: #ff7cc4; color: #fff; border-radius: 50%; width: 48px; height: 48px; }
 .tema-locadora .alavanca-lateral:hover:not(:disabled) { background: #d3127e; }
+#modalBoxContainer.tema-discoteca .titulo-obra { font-family: var(--fonte-titulo); font-weight: 400; line-height: 1.25; color: #8a2f12; }
+.tema-discoteca .card-sala img { align-self: center; height: 3.5rem; } /* capa de disco é quadrada */
 #modalBoxContainer.tema-locadora .titulo-obra { font-family: var(--fonte-titulo); font-size: 1.75rem; line-height: 1.35; color: var(--titulo); text-shadow: var(--sombra-titulo); background: #150a26; border: 2px solid #3a1a4a; border-radius: 10px; padding: 0.5rem 0.9rem; }
 
 /* Jukebox: cada prateleira é um andar da vitrine */
@@ -399,6 +401,7 @@ body.tema-locadora #stat-total { padding-top: 0.6rem; line-height: 1.2; } /* o a
     90% { transform: rotateX(-21.8deg) rotateZ(-0.2deg) rotateY(var(--giro)); }
     100% { transform: rotateX(-22deg) rotateY(var(--giro)); }
 }
+.exposta .forma-cd .exposta-titulo { padding: 4px; font-size: 11px; line-height: 1.15; } /* capa pequena: o título não pode vazar */
 /* Livros e revistas: miolo de papel no topo e vinco na capa. Box: caixa escura. */
 .fita-papel, .fita-box { --giro: 20deg; }
 .fita-papel .fita-frente img, .fita-box .fita-frente img { object-fit: fill; }

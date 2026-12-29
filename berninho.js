@@ -238,7 +238,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
                 ['O que são as salas?', () => mostrar('#salas', 'Cada sala é um jogo. Clique em uma para ver só as cartas dele e escolher a coleção.')],
                 ['Como vejo uma carta?', () => mostrar('.fichario', 'Clique em uma carta para tirá-la do bolso e ver o verso. As apagadas são as que ainda faltam.')]
             ] : document.querySelector('#salas button') ? [tema() === 'biblioteca' ? ['O que são os setores?', () => mostrar('#salas', 'Cada setor junta os livros de um estilo literário. Clique em um para entrar.')] : ['O que são as salas?', () => mostrar('#salas', 'Cada sala junta as obras de um tema. Clique em uma para entrar.')]] : []),
-            ...(noFichario ? [] : [['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')]]),
+            ...(noFichario ? [] : tema() === 'discoteca' ? [['Como vejo um disco?', () => mostrar('.movel', 'Clique em um disco para tirá-lo da jukebox. Aberto, ele gira e mostra o verso.')]] : [['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')]]),
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
             ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. No TCG, as cartas de Pokémon e Magic. E na Discoteca, os LPs e CDs.')],
