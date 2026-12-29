@@ -273,8 +273,10 @@
         }
         if (obraDaUrl) {
             const obra = colecao.find(o => String(o.titulo).trim() === obraDaUrl); // shortcut: edições de mesmo título abrem a primeira; usar um código por obra se a planilha ganhar um
-            obraDaUrl = '';
-            if (obra) abrirModalLivro(obra, obra.capa, '#b88a3e');
+            if (obra) { // sem ela, a lista guardada é antiga: tenta de novo com a da rede
+                obraDaUrl = '';
+                abrirModalLivro(obra, obra.capa, '#b88a3e');
+            }
         }
       });
     } catch (error) {
