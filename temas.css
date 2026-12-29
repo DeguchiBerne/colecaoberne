@@ -569,3 +569,18 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
     .carta-aberta h2 { margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .bolso img { transition: none; } .bolso:hover img { transform: none; } }
+
+/* Banner da Loja do Berne, no alto à direita das páginas do visitante */
+.banner-loja { position: absolute; top: 12px; right: 16px; z-index: 5; display: flex; align-items: flex-end; gap: 10px; height: 56px; padding: 0 16px 0 10px; overflow: hidden; border: 2px solid #ff3df2; border-radius: 10px; background: linear-gradient(120deg, #0a0730, #1b1172); box-shadow: 0 0 10px rgba(255, 61, 242, 0.55), inset 0 0 8px rgba(38, 214, 255, 0.45); color: #fff; line-height: 1.2; }
+.banner-loja img { align-self: flex-start; width: 52px; margin-top: 3px; }
+.banner-loja span { align-self: center; }
+.banner-loja strong, .banner-loja small { display: block; white-space: nowrap; }
+.banner-loja small { font-size: 0.75rem; color: #7fe9ff; }
+.banner-loja:hover { filter: brightness(1.2); }
+.banner-loja:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 1023px) { .entrada .banner-loja { position: relative; top: 0; right: 0; align-self: flex-end; margin: 8px 12px 0; } }
+@media (max-width: 639px) { /* cabe ao lado do Voltar ao Início */
+    body:not(.entrada) .banner-loja { right: 12px; height: 38px; gap: 6px; padding: 0 9px 0 6px; font-size: 0.8rem; }
+    body:not(.entrada) .banner-loja img { width: 34px; }
+    body:not(.entrada) .banner-loja small { display: none; }
+}
