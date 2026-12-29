@@ -47,9 +47,27 @@
     <!-- Rodapé -->
     <footer class="flex flex-wrap items-center gap-4 px-4 py-2 text-xs text-slate-300">
         <a href="admin.html" class="botao"><img src="AREARESTRITA.jpg?v=3" alt="" class="w-8 h-8 rounded object-cover">Área restrita</a>
+        <button type="button" id="instalar" class="botao" hidden>📲 Instalar app</button>
+        <p id="instalar-ajuda" role="status"></p>
         <p>Criado por <strong class="text-slate-200">Bernardo Deguchi</strong> • 2026</p>
     </footer>
 
+    <script>
+        // Botão de instalar: o Chrome e o Edge avisam quando dá; no iPhone e no iPad só existe o menu Compartilhar.
+        (() => {
+            const botao = document.getElementById('instalar'), ajuda = document.getElementById('instalar-ajuda');
+            let convite = null;
+            addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; botao.hidden = false; });
+            addEventListener('appinstalled', () => { botao.hidden = true; });
+            if (navigator.standalone === false) botao.hidden = false;
+            botao.addEventListener('click', () => {
+                if (!convite) { ajuda.textContent = 'Toque em Compartilhar e depois em "Adicionar à Tela de Início".'; return; }
+                convite.prompt();
+                convite = null; // o convite só vale uma vez
+                botao.hidden = true;
+            });
+        })();
+    </script>
     <script src="berninho.js"></script>
 </body>
 </html>
