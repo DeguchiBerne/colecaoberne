@@ -458,9 +458,15 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 @media (orientation: portrait) { .porta { background: radial-gradient(ellipse 80% 75% at 0 100%, rgba(10, 6, 14, 0.92) 30%, transparent); } }
 @media (orientation: landscape) and (max-height: 500px) { .cena { min-height: 260px; } }
 /* O Berninho fica na frente do canto da última porta: o texto das quatro sobe junto para acima dele */
-@media (orientation: landscape) and (max-width: 1500px) { .porta { padding-bottom: 3.5rem; background: radial-gradient(ellipse 60% 62% at 50% 100%, rgba(10, 6, 14, 0.88) 50%, transparent); } }
+@media (orientation: landscape) and (max-width: 1500px) { .porta { padding-bottom: 4.75rem; background: radial-gradient(ellipse 60% 62% at 50% 100%, rgba(10, 6, 14, 0.88) 50%, transparent); } }
 @media (orientation: landscape) and (max-width: 1100px) { .porta { background: linear-gradient(transparent 40%, rgba(10, 6, 14, 0.85)); } }
-@media (orientation: landscape) and (max-height: 500px) { .porta { padding-bottom: 3rem; } }
+/* Celular e tablet deitados: a última porta reserva o canto direito para ele, que fica menor */
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (max-width: 1100px) {
+    .cena { grid-template-columns: repeat(3, minmax(0, 1fr)) max(25%, 240px); }
+    .porta { padding: 12px 12px 3rem; }
+    .entrada .berninho { --escala: 0.35px; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .porta h2 { font-size: min(1.5rem, 3.6vw); } }
 @media (prefers-reduced-motion: reduce) {
     .porta::before, .porta > *, .botao, .lombada, .lombada:hover, .lombada:focus-visible, .fita-corpo, .exposta:hover .fita-corpo, .exposta:focus-visible .fita-corpo { transition: none; animation: none; }
     .porta:hover > *, .porta:focus-visible > * { transform: none; }
