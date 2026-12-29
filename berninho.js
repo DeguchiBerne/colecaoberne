@@ -40,6 +40,18 @@ const FALAS_BERNINHO = {
             'Assoprar o cartucho não consertava nada: o que ajudava era tirar e encaixar de novo.'
         ]
     },
+    discoteca: {
+        ola: 'Som na caixa! Eu sou o Berninho, o DJ da casa. Quer ajuda para escolher um disco?',
+        menu: 'Pode pedir a próxima! O que você quer fazer?',
+        chegada: 'Chegamos à discoteca! Escolha um disco e aumente o volume.',
+        vazio: 'Ih, a agulha pulou! Não achei nada com isso. Quer que eu limpe a busca?',
+        fatos: [
+            'LP vem de "long play": o disco de 33 rotações que a Columbia lançou em 1948, com uns 20 minutos de cada lado.',
+            'O CD chegou às lojas do Japão em outubro de 1982. Um dos primeiros foi "52nd Street", do Billy Joel.',
+            'Num LP a música toca de fora para dentro. No CD é o contrário: a leitura começa perto do centro.',
+            'Cada lado do LP tem, em geral, um único sulco: uma espiral que vai da borda até o meio.'
+        ]
+    },
     tcg: {
         ola: 'É hora do duelo! Eu sou o Berninho, o duelista da casa. Quer ajuda para folhear o fichário?',
         menu: 'Sua vez de jogar! O que você quer fazer?',
@@ -55,7 +67,7 @@ const FALAS_BERNINHO = {
     admin: {
         ola: 'Acesso liberado. Eu sou o Berninho, o administrador. Quer ajuda com o painel?',
         menu: 'Sistema no ar. O que vamos resolver?',
-        chegada: 'Bem-vindo ao escritório! Daqui eu cuido da biblioteca, da banca, da locadora e das cartas. Mexa com calma!',
+        chegada: 'Bem-vindo ao escritório! Daqui eu cuido da biblioteca, da banca, da locadora, das cartas e dos discos. Mexa com calma!',
         vazio: 'Nenhum registro encontrado. Confira o título e tente de novo.',
         fatos: [
             'Em 1947, a equipe do computador Mark II achou uma mariposa presa na máquina e colou o inseto no diário: "primeiro caso real de um bug encontrado".',
@@ -73,7 +85,8 @@ function curiosidadesDoAcervo(lista, onde = '') {
     const conta = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
     const quantos = quem => lista.filter(o => ambienteDe(o.formato) === quem).length;
     const jogos = lista.filter(o => ehJogo(o.formato)).length, filmes = quantos('locadora') - jogos;
-    const partes = [[quantos('banca'), 'gibi ou coleção de quadrinhos', 'gibis e coleções de quadrinhos'], [quantos('biblioteca'), 'livro', 'livros'], [filmes, 'filme', 'filmes'], [jogos, 'jogo', 'jogos']]
+    const lps = lista.filter(o => formaDe(o.formato) === 'lp').length, cds = quantos('discoteca') - lps;
+    const partes = [[quantos('banca'), 'gibi ou coleção de quadrinhos', 'gibis e coleções de quadrinhos'], [quantos('biblioteca'), 'livro', 'livros'], [filmes, 'filme', 'filmes'], [jogos, 'jogo', 'jogos'], [lps, 'LP', 'LPs'], [cds, 'CD', 'CDs']]
         .filter(([n]) => n).map(p => conta(...p));
     const edicoes = lista.reduce((soma, o) => soma + numerosDe(o.adquirido).length, 0);
     const familia = lista.filter(o => !normalizar(o['estilo literário']).includes('erotic'));
@@ -228,7 +241,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             ...(noFichario ? [] : [['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')]]),
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. E no TCG, as cartas de Pokémon e Magic.')],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. No TCG, as cartas de Pokémon e Magic. E na Discoteca, os LPs e CDs.')],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);

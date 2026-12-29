@@ -144,14 +144,15 @@ async function buscarLista(aoReceber, usarCache = true, comSenha = false) {
 // Minúsculas e sem acentos, para busca ("sênhor" encontra "Senhor")
 const normalizar = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-// Filmes e jogos da locadora, pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html) e FUNDURA (fita.js).
-const FORMATOS_LOCADORA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^(snes|super nintendo)/, gameboy: /^game ?boy/ };
-const formaDe = formato => Object.keys(FORMATOS_LOCADORA).find(f => FORMATOS_LOCADORA[f].test(normalizar(formato))) || '';
+// Obras mostradas como caixa em 3D (filmes, jogos e discos), pelo começo do FORMATO ("DVD duplo" é dvd). Para um formato novo, acrescente aqui e em FORMAS (acervo.html) e FUNDURA (fita.js).
+const FORMATOS_CAIXA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^(snes|super nintendo)/, gameboy: /^game ?boy/, lp: /^(lp|vinil)\b/, cd: /^cd\b/ };
+const formaDe = formato => Object.keys(FORMATOS_CAIXA).find(f => FORMATOS_CAIXA[f].test(normalizar(formato))) || '';
 // Altura da caixa de Game Boy na estante, em mm: a americana é quadrada (125); a japonesa é pequena (90 x 105) ou média (97 x 121)
 const alturaGameBoy = proporcao => proporcao > 0.95 ? 125 : proporcao > 0.83 ? 105 : 121;
+const ehDisco = formato => ['lp', 'cd'].includes(formaDe(formato));
 const ehJogo = formato => ['snes', 'gameboy'].includes(formaDe(formato));
 // Em que ambiente do site a obra fica. O nome é também o da classe tema-* (temas.css).
-const ambienteDe = formato => formaDe(formato) ? 'locadora' : normalizar(formato) === 'livro' ? 'biblioteca' : 'banca';
+const ambienteDe = formato => ehDisco(formato) ? 'discoteca' : formaDe(formato) ? 'locadora' : normalizar(formato) === 'livro' ? 'biblioteca' : 'banca';
 
 // Torna um elemento não-botão (ex.: lombada) acessível: foco por Tab, Enter/Espaço e rótulo
 function tornarClicavel(el, rotulo) {

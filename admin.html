@@ -323,7 +323,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="formFormato" class="block text-amber-200 mb-1">Formato</label>
-                        <datalist id="formatosConhecidos"><option>americano<option>formatinho<option>encadernado<option>livro<option>VHS<option>DVD<option>Blu-ray<option>SNES<option>Game Boy</datalist>
+                        <datalist id="formatosConhecidos"><option>americano<option>formatinho<option>encadernado<option>livro<option>VHS<option>DVD<option>Blu-ray<option>SNES<option>Game Boy<option>LP<option>CD</datalist>
                         <input type="text" id="formFormato" list="formatosConhecidos" class="w-full px-3 py-2 bg-stone-950 border border-amber-700/60 rounded text-white focus:outline-none focus:border-amber-400">
                     </div>
                     <div>
@@ -792,7 +792,7 @@
                     <td class="p-3 text-center">
                         <div class="acoes flex items-center justify-center gap-1.5">
                             <button onclick="enviarCapa(colecao[${posicao}], this)" class="foto so-celular botao botao-destaque">📷 ${ehFotoReal(item.CAPA) ? 'Trocar minha foto' : 'Mandar minha foto'}</button>
-                            ${ambienteDe(item.FORMATO) === 'locadora' ? `<button onclick="enviarCapa(colecao[${posicao}], this, 'verso')" class="verso px-2 py-0.5 bg-amber-700 hover:bg-amber-600 text-white rounded font-medium transition text-[11px]">Foto do verso</button>` : ''}
+                            ${formaDe(item.FORMATO) ? `<button onclick="enviarCapa(colecao[${posicao}], this, 'verso')" class="verso px-2 py-0.5 bg-amber-700 hover:bg-amber-600 text-white rounded font-medium transition text-[11px]">Foto do verso</button>` : ''}
                             ${numerosDe(item.ADQUIRIDO).length > 1 ? `<button onclick="abrirAlbum(colecao[${posicao}])" class="px-2 py-0.5 bg-amber-700 hover:bg-amber-600 text-white rounded font-medium transition text-[11px]">Álbum</button>` : ''}
                             <button onclick="abrirModalEditar(colecao[${posicao}])" class="px-2 py-0.5 bg-fuchsia-800 hover:bg-fuchsia-700 text-white rounded font-medium transition text-[11px]">Editar</button>
                             <button onclick="excluirLivro(colecao[${posicao}])" class="px-2 py-0.5 bg-rose-900 hover:bg-rose-800 text-white rounded font-medium transition text-[11px]">Excluir</button>
