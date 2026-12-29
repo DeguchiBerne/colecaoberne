@@ -464,6 +464,7 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (max-width: 1100px) {
     .cena { grid-template-columns: repeat(3, minmax(0, 1fr)) max(25%, 240px); }
     .porta { padding: 12px 12px 3rem; }
+    .porta .botao { padding-inline: 8px; }
     .entrada .berninho { --escala: 0.35px; }
 }
 @media (orientation: landscape) and (max-height: 500px) { .porta h2 { font-size: min(1.5rem, 3.6vw); } }
