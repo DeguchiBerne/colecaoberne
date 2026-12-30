@@ -1,7 +1,7 @@
 // Número aproximado de páginas de cada livro: define a grossura da lombada (não aparece no site).
 // Livro novo, ou que não está aqui, fica com a grossura de 250 páginas. A chave é o título da planilha.
 const PAGINAS = {
-    "A árvore de hallowen": 160,
+    "A árvore de Halloween": 160,
     "A cabeça de um homem": 144,
     "A cor que caiu do espaço - HP Lovecraft": 128,
     "A gafieira de dois tostões": 144,
@@ -100,7 +100,7 @@ const PAGINAS = {
     "Solaris": 320,
     "SOS Discos Voadores": 160,
     "Star wars marcas da guerra": 420,
-    "Star Wars Trawn": 448,
+    "Star Wars Thrawn": 448,
     "Star Wars Trilogia": 528,
     "Stranger Things: Raízes do Mal": 360,
     "Superdeuses": 504,

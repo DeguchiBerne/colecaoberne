@@ -460,6 +460,8 @@ body.tema-locadora #stat-total { padding-top: 0.6rem; line-height: 1.2; } /* o a
 
 /* Capa aberta: inteira, no formato dela, com a faixa de origem acima */
 .capa-inteira { display: block; width: auto; height: auto; max-width: min(72vw, 288px); max-height: 380px; }
+.capa-cortada { --p: 0.66; position: relative; overflow: hidden; aspect-ratio: var(--p); width: min(72vw, 288px, 380px * var(--p)); }
+.capa-cortada img { position: absolute; max-width: none; }
 .capa-abrindo > span { position: static; display: block; contain: inline-size; }
 .album-numero { position: absolute; bottom: 0; right: 0; background: var(--destaque); color: var(--destaque-texto); font-size: 0.75rem; padding: 0 6px; }
 
