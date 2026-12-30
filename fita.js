@@ -26,6 +26,7 @@ function montarFita(area, item, tamanho, frente) {
         <button type="button" class="botao fita-virar"></button>
         ${cartucho && `<img class="fita-cartucho" src="${esc(cartucho)}" alt="Cartucho de ${esc(item.titulo)}">`}`;
     area.dataset.verso = url;
+    const semVerso = !url && ['lp', 'cd'].includes(formaDe(item.formato)); // disco sem foto da contracapa só gira arrastando
     const fita = area.querySelector('.fita'), botao = area.querySelector('.fita-virar');
     const escala = Math.min(Math.min(innerWidth * 0.62, 270) / tamanho.largura, 340 / tamanho.altura);
     medidasFita(item, tamanho, escala).forEach(([nome, v]) => fita.style.setProperty(nome, v));
@@ -41,6 +42,7 @@ function montarFita(area, item, tamanho, frente) {
     };
     const virar = () => girar(Math.round((giro - 25) / 180) * 180 + 205);
     botao.addEventListener('click', virar);
+    if (semVerso) botao.remove();
     fita.addEventListener('pointerdown', e => {
         inicio = { x: e.clientX, giro };
         arrastou = false;
@@ -55,7 +57,7 @@ function montarFita(area, item, tamanho, frente) {
         girar(inicio.giro + dx * 0.7);
     });
     const soltar = e => {
-        if (inicio && !arrastou && e.type === 'pointerup') virar();
+        if (inicio && !arrastou && !semVerso && e.type === 'pointerup') virar();
         inicio = null;
         fita.classList.remove('fita-girando');
     };
