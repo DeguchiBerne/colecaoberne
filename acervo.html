@@ -511,6 +511,13 @@
             const [l, a] = ampliacao(r);
             return `width:${l}%;height:${a}%;left:${-r[0] * l}%;top:${-r[1] * a}%`;
         }
+        // Capa da obra aberta, sem as faixas brancas da foto de loja (--p: largura / altura do que sobra)
+        function htmlCapaAberta(url, alt) {
+            const r = RECORTES[url], classes = 'capa-inteira rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50';
+            if (!r) return `<img src="${esc(url)}" class="${classes}" alt="${esc(alt)}">`;
+            const sobra = (1 - r[0] - r[2]) / (1 - r[1] - r[3]);
+            return `<div class="${classes} capa-cortada"><img src="${esc(url)}" alt="${esc(alt)}" style="${estiloRecorte(r)}" onload="this.parentNode.style.setProperty('--p', this.naturalWidth / this.naturalHeight * ${sobra})"></div>`;
+        }
         function medirCapa(item, img, ajustar) {
             const url = miniatura(item.capa);
             const p = Math.round(img.naturalWidth / img.naturalHeight * 100) / 100;
@@ -720,7 +727,7 @@
             album.innerHTML = htmlAlbum(itemAberto);
             album.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => {
                 const url = b.dataset.foto;
-                conteudo.querySelector('.capa-abrindo').innerHTML = `${seloCapa(url)}<img src="${esc(url)}" class="capa-inteira rounded shadow-lg border border-black/50" alt="${esc(b.getAttribute('aria-label').replace('Ver a', 'Capa da'))}">`;
+                conteudo.querySelector('.capa-abrindo').innerHTML = `${seloCapa(url)}${htmlCapaAberta(url, b.getAttribute('aria-label').replace('Ver a', 'Capa da'))}`;
                 conteudo.scrollTo({ top: 0, behavior: 'smooth' });
             }));
         }
@@ -781,7 +788,7 @@
             let paginaEsquerda = `
                 <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
-                    <div class="relative capa-abrindo">${seloCapa(capaUrl)}<img src="${esc(imagemExibida)}" class="capa-inteira rounded shadow-[0_15px_30px_rgba(0,0,0,0.8)] border border-black/50" alt="Capa da Obra"></div>
+                    <div class="relative capa-abrindo">${seloCapa(capaUrl)}${htmlCapaAberta(imagemExibida, 'Capa da Obra')}</div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
                     <button type="button" onclick="compartilhar(this)" class="botao botao-destaque relative mt-3">Compartilhar esta obra</button>
                     ${colecaoAberta ? `<button type="button" id="btnVoltarColecao" onclick="voltarColecao()" class="botao relative mt-3">&larr; Voltar para ${esc(colecaoAberta.titulo)}</button>` : ''}
