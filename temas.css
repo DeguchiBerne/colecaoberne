@@ -126,6 +126,11 @@ body.tema-discoteca {
     background-color: #2a120c;
     background-image: linear-gradient(rgba(42, 18, 12, 0.65), rgba(42, 18, 12, 0.5) 40%, rgba(42, 18, 12, 0.7)), url('fundo-discoteca.jpg');
 }
+/* Celular deitado: a placa do desenho (os 27% de cima) sai da tela, para não ficar atrás do título; e a dica da estante não passa por baixo do Berninho */
+@media (orientation: landscape) and (max-height: 500px) {
+    body.tema-banca { background-size: 100% 100%, max(100vw, 243vh) auto; background-position: center bottom; }
+    #estanteContainer > .painel { padding-right: 6rem; }
+}
 @media (min-width: 768px) { body.tema-locadora .movel { margin-top: 24vh; } } /* deixa ver as TVs e as cadeiras do fundo */
 
 /* Peças usadas nas páginas */
