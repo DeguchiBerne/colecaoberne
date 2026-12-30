@@ -28,7 +28,9 @@ function montarFita(area, item, tamanho, frente) {
     area.dataset.verso = url;
     const semVerso = !url && ['lp', 'cd'].includes(formaDe(item.formato)); // disco sem foto da contracapa só gira arrastando
     const fita = area.querySelector('.fita'), botao = area.querySelector('.fita-virar');
-    const escala = Math.min(Math.min(innerWidth * 0.62, 270) / tamanho.largura, 340 / tamanho.altura);
+    const carta = area.closest('.carta-aberta');
+    const alturaMaxima = carta ? 340 : Math.min(340, Math.max(150, innerHeight - 180)); // celular deitado: a caixa e o botão cabem na tela
+    const escala = Math.min(Math.min(innerWidth * 0.62, 270) / tamanho.largura, alturaMaxima / tamanho.altura);
     medidasFita(item, tamanho, escala).forEach(([nome, v]) => fita.style.setProperty(nome, v));
 
     let giro = 25, inicio = null, arrastou = false;
