@@ -114,7 +114,7 @@ let cartas = [];
     $('preco').innerHTML = opcoesDePreco();
     $('preco').value = parametros.get('preco') in FAIXAS ? parametros.get('preco') : '';
     $('ordem').value = Object.hasOwn(ORDENS, parametros.get('ordem')) ? parametros.get('ordem') : '';
-    const telaLarga = matchMedia('(min-width: 900px)');
+    const telaLarga = matchMedia('(min-width: 900px), (min-width: 560px) and (max-height: 500px)');
     const porVez = () => telaLarga.matches ? 2 : 1;
     const milhar = n => n.toLocaleString('pt-BR');
 
