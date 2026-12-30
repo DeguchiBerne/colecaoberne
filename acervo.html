@@ -672,8 +672,15 @@
             // O último livro da fileira se apoia nos outros quando sobra espaço
             if (!deFrente && livre > 60 && atual.children.length > 3 && atual.lastChild.matches('.lombada-livro, .lombada-gibi')) atual.lastChild.classList.add('inclinada');
             if (!obrasNaEstante.length) atual.innerHTML = `<p class="prateleira-vazia">${emBreve() ? 'Em breve por aqui!' : 'Nenhuma obra nesta estante.'}</p>`;
+            const [antes, fim] = prateleiras.slice(-2);
             if (prateleiras.length < 2) nova(); // o móvel tem pelo menos duas prateleiras
             movel.replaceChildren(...prateleiras);
+            // A última fileira de capas usa o vão da anterior, para as colunas ficarem alinhadas
+            if (deFrente && fim && antes.children.length > 1) {
+                const largura = antes.lastChild.getBoundingClientRect().right - antes.firstChild.getBoundingClientRect().left;
+                const vao = p => (largura - [...p.children].reduce((soma, c) => soma + c.offsetWidth, 0)) / (p.children.length - 1);
+                fim.style.columnGap = Math.min(vao(antes), vao(fim)) + 'px';
+            }
             focado?.focus({ preventScroll: true });
         }
 
