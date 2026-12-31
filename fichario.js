@@ -27,6 +27,39 @@ function lerCartas(linhas) {
     })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
 }
 
+// Lorcana: a Liga recusa consultas automáticas, então o preço é o de mercado nos EUA (TCGplayer, pela API do Lorcast), convertido para reais.
+// A carta é achada pelo código que está na IMAGEM. Devolve { código: reais }
+async function buscarPrecosLorcana(colecoes) {
+    const ler = async url => {
+        const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error(`${url}: ${r.status}`);
+        return r.json();
+    };
+    const [edicoes, cambio] = await Promise.all([ler('https://api.lorcast.com/v0/sets'), ler('https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL')]);
+    const listas = await Promise.all(edicoes.results.filter(e => colecoes.includes(e.name)).map(e => ler(`https://api.lorcast.com/v0/sets/${e.id}/cards`)));
+    // As mais raras só existem brilhantes (usd_foil)
+    return Object.fromEntries(listas.flat().map(c => [c.id, Math.round((c.prices?.usd || c.prices?.usd_foil || 0) * cambio.rates.BRL * 100) / 100]).filter(([, reais]) => reais > 0));
+}
+
+// Preenche o valor das cartas de Lorcana sem VALOR na planilha. Consulta uma vez por dia; se falhar, vale a última consulta
+async function cotarLorcana(cartas) {
+    const semValor = cartas.filter(c => c.jogo === 'Lorcana' && !c.valor);
+    if (!semValor.length) return;
+    const colecoes = [...new Set(semValor.map(c => c.colecao))];
+    let guardado = null;
+    try { guardado = JSON.parse(localStorage.getItem('precosLorcana')); } catch (e) { /* estragado: busca de novo */ }
+    if (!guardado || Date.now() - guardado.quando > 864e5 || colecoes.some(c => !guardado.colecoes.includes(c))) {
+        try {
+            guardado = { quando: Date.now(), colecoes, precos: await buscarPrecosLorcana(colecoes) };
+            try { localStorage.setItem('precosLorcana', JSON.stringify(guardado)); } catch (e) { /* cache cheio: segue sem */ }
+        } catch (e) { console.warn('Sem os preços novos de Lorcana.', e); }
+    }
+    semValor.forEach(c => {
+        c.valor = guardado?.precos[/crd_\w+/.exec(c.imagem)?.[0]] || 0;
+        c.valorEua = c.valor > 0;
+    });
+}
+
 // Só há o que completar (temFaltantes) quando a aba também lista as cartas que faltam, com quantidade 0
 function contarCartas(cartas) {
     const minhas = cartas.filter(c => c.quantidade);
@@ -86,8 +119,10 @@ function listarEnergias(campo, cartas, escolhida, jogo) {
 
 const emReais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// Imagem menor, para os bolsos. A de Lorcana fica como está: a menor do Lorcast borra no celular, e esta já é leve (30 KB)
-const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/');
+// Imagem menor, para os bolsos. Nas telas comuns ela é a mais nítida, porque já tem quase o tamanho do bolso
+const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/').replace('lorcast.io/card/digital/normal/', 'lorcast.io/card/digital/small/');
+// Nas telas de celular (2x ou mais) a menor de Magic e a de Lorcana borram. A "grid" do Scryfall é a normal em WEBP, com metade do peso
+const cartaNitida = url => cartaPequena(url).replace(/(scryfall\.io\/)small(\/.+)\.jpg/, '$1grid$2.webp').replace('lorcast.io/card/digital/small/', 'lorcast.io/card/digital/normal/');
 
 // A lista guardada no aparelho pode ser mais velha que o link: ela já tem o jogo, a coleção e a carta que ele pede?
 const atendeAoLink = (cartas, jogo, colecao, carta) => (!jogo || cartas.some(c => c.jogo === jogo)) && (!colecao || cartas.some(c => c.colecao === colecao)) && !(carta > cartas.length);
@@ -156,7 +191,7 @@ let cartas = [];
 
     const htmlBolso = c => !c ? '<span class="bolso"></span>' : `<button type="button" class="bolso ${c.quantidade ? '' : 'falta'}" data-carta="${c.id}" title="${esc(c.nome)}"
         aria-label="${esc(`${c.nome}, ${c.colecao}${c.numero ? ' nº ' + c.numero : ''}, ${c.quantidade ? c.quantidade + (c.quantidade > 1 ? ' cópias' : ' cópia') : 'falta'}`)}">
-        <span class="bolso-nome">${esc(c.nome)}</span>${c.imagem ? `<img src="${esc(cartaPequena(c.imagem))}" alt="" loading="lazy">` : ''}
+        <span class="bolso-nome">${esc(c.nome)}</span>${c.imagem ? `<img src="${esc(cartaPequena(c.imagem))}" srcset="${esc(cartaNitida(c.imagem))} 2x" alt="" loading="lazy">` : ''}
         ${c.quantidade > 1 ? `<b class="bolso-copias">x${c.quantidade}</b>` : ''}${c.quantidade ? '' : '<b class="bolso-falta">falta</b>'}</button>`;
 
     function desenharFolhas() {
@@ -165,8 +200,12 @@ let cartas = [];
         const vista = folhas.slice(folha, folha + porVez());
         $('folhas').innerHTML = !vista.length ? '<p class="folha-vazia">Nenhuma carta por aqui.</p>' : vista.map((f, i) => `<section class="folha" aria-label="Folha ${folha + i + 1}">
             <h2 title="${esc(f.colecoes.join(' · '))}">${esc(f.colecoes.join(' · '))}</h2><div class="bolsos">${Array.from({ length: BOLSOS }, (_, j) => htmlBolso(f.cartas[j])).join('')}</div></section>`).join('');
-        // Fora do ar ou ainda sem imagem: fica o nome, que está atrás dela
-        $('folhas').querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove()));
+        // Sem a versão menor: tenta a da planilha. Fora do ar ou ainda sem imagem: fica o nome, que está atrás dela
+        $('folhas').querySelectorAll('img').forEach(img => img.addEventListener('error', () => {
+            if (!img.srcset) return img.remove();
+            img.srcset = '';
+            img.src = cartas[img.parentElement.dataset.carta].imagem;
+        }));
         $('contagem').textContent = folhas.length ? `Folha ${folha + 1}${vista.length > 1 ? ` e ${folha + 2}` : ''} de ${folhas.length}` : '';
         $('irPara').hidden = folhas.length <= porVez();
         $('irPara').innerHTML = folhas.map((_, i) => i).filter(i => i % porVez() === 0).map(i => {
@@ -183,7 +222,7 @@ let cartas = [];
         const daSala = cartas.filter(c => !jogo || c.jogo === jogo), semPreco = !daSala.some(c => c.valor);
         listarEnergias($('energia'), daSala, energia, jogo);
         energia = $('energia').value;
-        // Sala sem nenhuma cotação (Lorcana): não há preço para filtrar nem ordenar
+        // Sala sem nenhuma cotação: não há preço para filtrar nem ordenar
         const [, porEnergia, porValor] = $('ordem').options;
         porEnergia.textContent = `Ordem: ${(JOGOS[jogo]?.energia[0] || 'energia ou cor').toLowerCase()}`;
         $('preco').hidden = porValor.hidden = porValor.disabled = semPreco; // no iPhone o hidden não esconde a opção; o disabled trava
@@ -210,7 +249,7 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && (c.valorEua ? `cerca de ${emReais(c.valor)} (preço nos EUA)` : 'a partir de ' + emReais(c.valor))]].filter(([, v]) => v);
         $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
@@ -274,9 +313,10 @@ let cartas = [];
     }, { passive: true });
 
     let mostrou = false;
-    function receber(linhas, guardadas) {
+    async function receber(linhas, guardadas) {
         const lidas = lerCartas(linhas);
         if (!lidas || (guardadas && !atendeAoLink(lidas, jogo, colecao, parametros.get('carta')))) return false;
+        await cotarLorcana(lidas); // antes de mostrar: o link pode pedir a ordem ou a faixa de preço
         cartas = lidas;
         if (jogo && !cartas.some(c => c.jogo === jogo)) jogo = '';
         if (colecao && !cartas.some(c => c.colecao === colecao)) colecao = '';
@@ -290,15 +330,15 @@ let cartas = [];
     }
     (async () => {
         let guardado = localStorage.getItem('cartasCache');
-        try { if (guardado) receber(JSON.parse(guardado), true); } catch (e) { guardado = null; localStorage.removeItem('cartasCache'); }
+        try { if (guardado) await receber(JSON.parse(guardado), true); } catch (e) { guardado = null; localStorage.removeItem('cartasCache'); }
         try {
             const texto = await (await fetch(API_URL + '?cartas=1')).text();
             if (texto === guardado && mostrou) return;
-            if (!receber(JSON.parse(texto))) throw new Error('Resposta sem as cartas.');
+            if (!await receber(JSON.parse(texto))) throw new Error('Resposta sem as cartas.');
             try { localStorage.setItem('cartasCache', texto); } catch (e) { /* cache cheio: segue sem */ }
         } catch (erro) {
             console.warn('Falha ao buscar as cartas.', erro);
-            if (!mostrou && !(guardado && receber(JSON.parse(guardado)))) $('carregando').textContent = 'Não consegui abrir o fichário agora. Tente de novo em instantes.';
+            if (!mostrou && !(guardado && await receber(JSON.parse(guardado)))) $('carregando').textContent = 'Não consegui abrir o fichário agora. Tente de novo em instantes.';
         }
     })();
 })();

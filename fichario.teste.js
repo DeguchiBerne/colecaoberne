@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0] + fs.readFileSync(__dirname + '/fichario.js', 'utf8')
-    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, curiosidadesDasCartas, naFaixa, listarEnergias, atendeAoLink };', ctx);
+    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, cartaNitida, curiosidadesDasCartas, naFaixa, listarEnergias, atendeAoLink, cotarLorcana };', ctx);
 const { f } = ctx, igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 assert.strictEqual(f.lerCartas([{ TITULO: 'Batman' }]), null, 'servidor antigo devolve obras');
@@ -35,7 +35,10 @@ igual(f.folhasEmOrdem(cartas, 'valor').map(p => p.cartas.length), [9, 3]);
 
 assert.strictEqual(f.cartaPequena('https://a/M1S_1_R_JP_LG.png'), 'https://a/M1S_1_R_JP_SM.png');
 assert.strictEqual(f.cartaPequena('https://cards.scryfall.io/normal/front/a.jpg'), 'https://cards.scryfall.io/small/front/a.jpg');
-assert.strictEqual(f.cartaPequena('https://cards.lorcast.io/card/digital/normal/crd_1.avif?17'), 'https://cards.lorcast.io/card/digital/normal/crd_1.avif?17');
+assert.strictEqual(f.cartaPequena('https://cards.lorcast.io/card/digital/normal/crd_1.avif?17'), 'https://cards.lorcast.io/card/digital/small/crd_1.avif?17');
+// Telas de celular: a normal para Magic (em WEBP) e Lorcana; a de Pokémon continua a mesma
+igual(['https://cards.scryfall.io/normal/front/a.jpg', 'https://cards.lorcast.io/card/digital/normal/crd_1.avif?17', 'https://a/high.webp', 'https://a/M1S_1_R_JP_LG.png'].map(f.cartaNitida),
+    ['https://cards.scryfall.io/grid/front/a.webp', 'https://cards.lorcast.io/card/digital/normal/crd_1.avif?17', 'https://a/low.webp', 'https://a/M1S_1_R_JP_SM.png']);
 
 // Cada sala chama a coluna ENERGIA pelo nome do jogo dela
 const filtro = jogo => { const campo = {}; f.listarEnergias(campo, [], '', jogo); return campo.innerHTML; };
@@ -50,4 +53,32 @@ const fatos = [...f.curiosidadesDasCartas(cartas)];
 assert.strictEqual(fatos[0], 'O fichário do Berne tem 15 cartas: 5 de Pokémon e 10 de Magic.');
 assert.ok(f.curiosidadesDasCartas([...cartas, { ...cartas[0], jogo: 'Lorcana', quantidade: 2 }])[0].endsWith(': 5 de Pokémon, 10 de Magic e 2 de Lorcana.'));
 assert.ok(fatos[1].includes('"Weedle", com 5') && fatos[2].includes('"Caos": 1 de 2'));
-console.log('fichario: todos os testes passaram');
+
+// Preços de Lorcana: em reais, sem mexer no VALOR da planilha; consulta uma vez por dia e aguenta a falha
+(async () => {
+    const guardados = {}, id = n => `https://cards.lorcast.io/card/digital/normal/crd_${n}.avif?1`;
+    let consultas = 0, noAr = true;
+    const respostas = {
+        sets: { results: [{ id: 's8', name: 'Jafar' }, { id: 's9', name: 'Outra' }] },
+        's8/cards': [{ id: 'crd_a1', prices: { usd: '0.07', usd_foil: '9' } }, { id: 'crd_b2', prices: { usd_foil: '100' } }, { id: 'crd_c3', prices: {} }],
+        'latest?base=USD&symbols=BRL': { rates: { BRL: 5 } }
+    };
+    Object.assign(ctx, {
+        AbortSignal, console: { warn() {} }, localStorage: { getItem: k => guardados[k] ?? null, setItem: (k, v) => { guardados[k] = v; } },
+        fetch: async url => { consultas++; return { ok: noAr, json: async () => respostas[Object.keys(respostas).find(fim => url.endsWith(fim))] }; }
+    });
+    const cotar = async () => {
+        const lista = f.lerCartas([['JOGO', 'COLECAO', 'NOME', 'IMAGEM', 'VALOR'], ...['a1', 'b2', 'c3'].map(n => ['Lorcana', 'Jafar', n, id(n), '']), ['Lorcana', 'Jafar', 'manual', id('a1'), 30], ['Magic', 'Mirage', 'x', '', '']]);
+        await f.cotarLorcana(lista);
+        return lista.map(c => c.valor);
+    };
+    igual(await cotar(), [0.35, 500, 0, 30, 0]);
+    await cotar();
+    assert.strictEqual(consultas, 3, 'no mesmo dia não consulta de novo');
+    noAr = false;
+    guardados.precosLorcana = guardados.precosLorcana.replace(/"quando":\d+/, '"quando":0');
+    igual(await cotar(), [0.35, 500, 0, 30, 0]); // fora do ar: vale a última consulta
+    delete guardados.precosLorcana;
+    igual(await cotar(), [0, 0, 0, 30, 0]);
+    console.log('fichario: todos os testes passaram');
+})().catch(e => { console.error(e); process.exitCode = 1; });
