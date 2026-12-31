@@ -64,7 +64,9 @@
         }
     }
     function nomearBotaoDePrecos() {
-        $('precosAtualizar').hidden = $('cartasJogo').value === 'Lorcana'; // não passa pela fila da Liga: atualiza sozinho (cotarLorcana)
+        const lorcana = $('cartasJogo').value === 'Lorcana'; // não passa pela fila da Liga: atualiza sozinho (cotarLorcana)
+        $('precosAtualizar').hidden = lorcana;
+        $('precosAviso').classList.toggle('hidden', lorcana); // a data é a da Liga
         $('precosAtualizar').textContent = `💰 Atualizar preços: ${$('cartasColecao').value || $('cartasJogo').value || 'todas as cartas'}`;
     }
 
