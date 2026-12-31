@@ -195,8 +195,8 @@ let cartas = [];
             && (!busca || normalizar(`${c.nome} ${c.colecao} ${c.numero}`).includes(busca)));
     }
 
-    const htmlBolso = c => !c ? '<span class="bolso"></span>' : `<button type="button" class="bolso ${c.quantidade ? '' : 'falta'}" data-carta="${c.id}" title="${esc(c.nome)}"
-        aria-label="${esc(`${c.nome}, ${c.colecao}${c.numero ? ' nº ' + c.numero : ''}, ${c.quantidade ? c.quantidade + (c.quantidade > 1 ? ' cópias' : ' cópia') : 'falta'}`)}">
+    const htmlBolso = c => !c ? '<span class="bolso"></span>' : `<button type="button" class="bolso ${c.foil ? 'foil' : c.quantidade ? '' : 'falta'}" data-carta="${c.id}" title="${esc(c.nome)}"
+        aria-label="${esc(`${c.nome}, ${c.colecao}${c.numero ? ' nº ' + c.numero : ''}, ${c.quantidade ? c.quantidade + (c.quantidade > 1 ? ' cópias' : ' cópia') : 'falta'}${c.foil ? `, ${c.foil} foil` : ''}`)}">
         <span class="bolso-nome">${esc(c.nome)}</span>${c.imagem ? `<img src="${esc(cartaPequena(c.imagem))}" srcset="${esc(cartaNitida(c.imagem))} 2x" alt="" loading="lazy">` : ''}
         ${c.quantidade > 1 ? `<b class="bolso-copias">x${c.quantidade}</b>` : ''}${c.quantidade ? '' : '<b class="bolso-falta">falta</b>'}</button>`;
 
@@ -254,7 +254,9 @@ let cartas = [];
         const item = { codigo: 'carta', titulo: c.nome, formato: c.jogo, edicao: c.colecao, capa: c.imagem };
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
-        $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
+        const fita = $('cartaPalco').querySelector('.fita');
+        fita.classList.toggle('falta', !c.quantidade);
+        fita.classList.toggle('foil', c.foil > 0);
         const copias = c.foil ? `${c.quantidade} (${c.foil < c.quantidade ? c.foil + ' ' : ''}foil)` : c.quantidade || 'Ainda falta';
         const preco = v => v && (c.valorEua ? `cerca de ${emReais(v)} (preço nos EUA)` : 'a partir de ' + emReais(v));
         const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', copias], ['Valor de mercado', preco(c.valorNormal || c.valor)], ['Valor da foil', c.valorNormal && preco(c.valor)]].filter(([, v]) => v);
