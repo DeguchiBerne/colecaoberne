@@ -590,7 +590,7 @@ body.entrada { display: flex; flex-direction: column; min-height: 100vh; min-hei
 .folha-vazia { width: 36%; margin-left: 7%; padding: 28% 0; text-align: center; }
 .bolsos { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .bolso { position: relative; display: block; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 6px; background: #11131c; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
-.bolso img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.bolso img { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform 0.4s ease; } /* sem object-fit: cortar 1 px já faz o Chrome reduzir a imagem com serrilhado */
 .bolso::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, 0.22), transparent 28% 70%, rgba(255, 255, 255, 0.1)); } /* plástico */
 .bolso-nome { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 0.75rem; text-align: center; }
 .bolso.falta img { filter: grayscale(1) brightness(0.5); }
