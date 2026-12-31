@@ -1,11 +1,12 @@
 // Fichário de cartas (fichario.html): salas por jogo, folhas de 9 bolsos e a carta em 3D.
 // Os dados vêm da aba "cartas" da planilha (?cartas=1). Depende de common.js e fita.js.
 // juntas: coleções com poucas cartas dividem a mesma folha, em vez de cada uma começar a sua.
+// energia: como o jogo chama a coluna ENERGIA, no singular e no plural.
 // Jogo novo: acrescente aqui e coloque as cartas na aba. Jogo sem cartas aparece como "Em breve".
 const JOGOS = {
-    'Pokémon': { frase: 'As que faltam ficam apagadas no bolso.', verso: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' },
-    'Magic': { juntas: true, frase: 'Edições clássicas, em ordem de lançamento.', verso: 'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg' },
-    'Lorcana': { frase: 'Personagens da Disney, com as que faltam apagadas.', verso: 'https://upload.wikimedia.org/wikipedia/en/2/25/Lorcana_Card_Back.png' }
+    'Pokémon': { energia: ['Energia', 'energias'], frase: 'As que faltam ficam apagadas no bolso.', verso: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' },
+    'Magic': { energia: ['Cor', 'cores'], juntas: true, frase: 'Edições clássicas, em ordem de lançamento.', verso: 'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg' },
+    'Lorcana': { energia: ['Tinta', 'tintas'], frase: 'Personagens da Disney, com as que faltam apagadas.', verso: 'https://upload.wikimedia.org/wikipedia/en/2/25/Lorcana_Card_Back.png' }
 };
 const BOLSOS = 9;
 
@@ -76,17 +77,20 @@ const naFaixa = (valor, faixa) => {
 };
 const opcoesDePreco = () => '<option value="">Todos os preços</option>' + Object.entries(FAIXAS).map(([faixa, nome]) => `<option value="${faixa}">${nome}</option>`).join('');
 // Preenche o <select> com as energias dessas cartas e mantém a escolhida, se ainda existir
-function listarEnergias(campo, cartas, escolhida) {
+function listarEnergias(campo, cartas, escolhida, jogo) {
     const nomes = [...new Set(cartas.map(c => c.energia).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    campo.innerHTML = '<option value="">Todas as energias e cores</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('');
+    campo.innerHTML = `<option value="">Todas as ${JOGOS[jogo]?.energia[1] || 'energias e cores'}</option>` + nomes.map(n => `<option>${esc(n)}</option>`).join('');
     campo.value = nomes.includes(escolhida) ? escolhida : '';
     campo.hidden = !nomes.length;
 }
 
 const emReais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// Imagem menor, para os bolsos
-const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/').replace('lorcast.io/card/digital/normal/', 'lorcast.io/card/digital/small/');
+// Imagem menor, para os bolsos. A de Lorcana fica como está: a menor do Lorcast borra no celular, e esta já é leve (30 KB)
+const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/');
+
+// A lista guardada no aparelho pode ser mais velha que o link: ela já tem o jogo, a coleção e a carta que ele pede?
+const atendeAoLink = (cartas, jogo, colecao, carta) => (!jogo || cartas.some(c => c.jogo === jogo)) && (!colecao || cartas.some(c => c.colecao === colecao)) && !(carta > cartas.length);
 
 // Curiosidades que o Berninho conta (berninho.js)
 function curiosidadesDasCartas(cartas) {
@@ -176,8 +180,14 @@ let cartas = [];
 
     function atualizar(manterFolha) {
         if (!manterFolha) folha = 0;
-        listarEnergias($('energia'), cartas.filter(c => !jogo || c.jogo === jogo), energia);
+        const daSala = cartas.filter(c => !jogo || c.jogo === jogo), semPreco = !daSala.some(c => c.valor);
+        listarEnergias($('energia'), daSala, energia, jogo);
         energia = $('energia').value;
+        // Sala sem nenhuma cotação (Lorcana): não há preço para filtrar nem ordenar
+        const [, porEnergia, porValor] = $('ordem').options;
+        porEnergia.textContent = `Ordem: ${(JOGOS[jogo]?.energia[0] || 'energia ou cor').toLowerCase()}`;
+        $('preco').hidden = porValor.hidden = porValor.disabled = semPreco; // no iPhone o hidden não esconde a opção; o disabled trava
+        if (semPreco) { $('preco').value = ''; if (porValor.selected) $('ordem').value = ''; }
         const achadas = filtrar();
         folhas = folhasEmOrdem(achadas, $('ordem').value);
         desenharSalas();
@@ -200,7 +210,7 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], [{ Magic: 'Cor', Lorcana: 'Tinta' }[c.jogo] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
         $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
@@ -214,7 +224,7 @@ let cartas = [];
 
     // Usados pelo Berninho
     window.entrarNaSala = () => { jogo = colecao = energia = $('preco').value = ''; soMinhas = false; atualizar(); };
-    window.surpreender = () => { const minhas = cartas.filter(c => c.quantidade); if (minhas.length) abrirCarta(minhas[Math.floor(Math.random() * minhas.length)]); };
+    window.surpreender = () => { const minhas = filtrar().filter(c => c.quantidade); if (minhas.length) abrirCarta(minhas[Math.floor(Math.random() * minhas.length)]); };
 
     $('salas').addEventListener('click', e => {
         const nome = e.target.closest('[data-jogo]')?.dataset.jogo;
@@ -264,9 +274,9 @@ let cartas = [];
     }, { passive: true });
 
     let mostrou = false;
-    function receber(linhas) {
+    function receber(linhas, guardadas) {
         const lidas = lerCartas(linhas);
-        if (!lidas) return false;
+        if (!lidas || (guardadas && !atendeAoLink(lidas, jogo, colecao, parametros.get('carta')))) return false;
         cartas = lidas;
         if (jogo && !cartas.some(c => c.jogo === jogo)) jogo = '';
         if (colecao && !cartas.some(c => c.colecao === colecao)) colecao = '';
@@ -279,16 +289,16 @@ let cartas = [];
         return mostrou = true;
     }
     (async () => {
-        const guardado = localStorage.getItem('cartasCache');
-        try { if (guardado) receber(JSON.parse(guardado)); } catch (e) { localStorage.removeItem('cartasCache'); }
+        let guardado = localStorage.getItem('cartasCache');
+        try { if (guardado) receber(JSON.parse(guardado), true); } catch (e) { guardado = null; localStorage.removeItem('cartasCache'); }
         try {
             const texto = await (await fetch(API_URL + '?cartas=1')).text();
-            if (texto === guardado) return;
+            if (texto === guardado && mostrou) return;
             if (!receber(JSON.parse(texto))) throw new Error('Resposta sem as cartas.');
             try { localStorage.setItem('cartasCache', texto); } catch (e) { /* cache cheio: segue sem */ }
         } catch (erro) {
             console.warn('Falha ao buscar as cartas.', erro);
-            if (!mostrou) $('carregando').textContent = 'Não consegui abrir o fichário agora. Tente de novo em instantes.';
+            if (!mostrou && !(guardado && receber(JSON.parse(guardado)))) $('carregando').textContent = 'Não consegui abrir o fichário agora. Tente de novo em instantes.';
         }
     })();
 })();

@@ -291,8 +291,8 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
         vazio = semNada;
     };
 
-    // No celular ele encolhe enquanto a estante passa por trás dele
-    const movel = document.querySelector('.movel');
+    // No celular ele encolhe enquanto a estante passa por trás dele. No fichário, também as salas e os filtros
+    const movel = document.getElementById('fichario') || document.querySelector('.movel');
     const pintarDiscreto = () => raiz.classList.toggle('berninho-discreto', movelAtras && balao.hidden);
     let movelAtras = false;
     if (movel) new IntersectionObserver(([e]) => { movelAtras = e.isIntersecting; pintarDiscreto(); }, { root: document, rootMargin: '-85% 0px 0px 0px' }).observe(movel);

@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0] + fs.readFileSync(__dirname + '/fichario.js', 'utf8')
-    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, curiosidadesDasCartas, naFaixa };', ctx);
+    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, curiosidadesDasCartas, naFaixa, listarEnergias, atendeAoLink };', ctx);
 const { f } = ctx, igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 assert.strictEqual(f.lerCartas([{ TITULO: 'Batman' }]), null, 'servidor antigo devolve obras');
@@ -35,7 +35,15 @@ igual(f.folhasEmOrdem(cartas, 'valor').map(p => p.cartas.length), [9, 3]);
 
 assert.strictEqual(f.cartaPequena('https://a/M1S_1_R_JP_LG.png'), 'https://a/M1S_1_R_JP_SM.png');
 assert.strictEqual(f.cartaPequena('https://cards.scryfall.io/normal/front/a.jpg'), 'https://cards.scryfall.io/small/front/a.jpg');
-assert.strictEqual(f.cartaPequena('https://cards.lorcast.io/card/digital/normal/crd_1.avif?17'), 'https://cards.lorcast.io/card/digital/small/crd_1.avif?17');
+assert.strictEqual(f.cartaPequena('https://cards.lorcast.io/card/digital/normal/crd_1.avif?17'), 'https://cards.lorcast.io/card/digital/normal/crd_1.avif?17');
+
+// Cada sala chama a coluna ENERGIA pelo nome do jogo dela
+const filtro = jogo => { const campo = {}; f.listarEnergias(campo, [], '', jogo); return campo.innerHTML; };
+igual(['', 'Pokémon', 'Magic', 'Lorcana'].map(j => filtro(j).match(/>(.*?)</)[1]), ['Todas as energias e cores', 'Todas as energias', 'Todas as cores', 'Todas as tintas']);
+
+// Lista guardada mais velha que o link (sem a sala, a coleção ou a carta pedidas): espera a do servidor
+assert.ok(f.atendeAoLink(cartas, '', '', null) && f.atendeAoLink(cartas, 'Magic', 'Mirage', '12'));
+assert.ok(!f.atendeAoLink(cartas, 'Lorcana', '', null) && !f.atendeAoLink(cartas, 'Magic', 'Exodus', null) && !f.atendeAoLink(cartas, '', '', '13'));
 
 igual(f.curiosidadesDasCartas([]), []);
 const fatos = [...f.curiosidadesDasCartas(cartas)];
