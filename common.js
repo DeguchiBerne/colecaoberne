@@ -149,6 +149,8 @@ const FORMATOS_CAIXA = { vhs: /^vhs/, dvd: /^dvd/, bluray: /^blu.?ray/, snes: /^
 const formaDe = formato => Object.keys(FORMATOS_CAIXA).find(f => FORMATOS_CAIXA[f].test(normalizar(formato))) || '';
 // Altura da caixa de Game Boy na estante, em mm: a americana é quadrada (125); a japonesa é pequena (90 x 105) ou média (97 x 121)
 const alturaGameBoy = proporcao => proporcao > 0.95 ? 125 : proporcao > 0.83 ? 105 : 121;
+// Largura do LP no celular: a que enche a prateleira (util) sem sobrar vão. 140 é o disco no tamanho máximo, já com os 12 de respiro
+const larguraDoLP = util => Math.min(128, Math.floor(util / Math.max(1, Math.round(util / 140))) - 12);
 const ehDisco = formato => ['lp', 'cd'].includes(formaDe(formato));
 const ehJogo = formato => ['snes', 'gameboy'].includes(formaDe(formato));
 // Em que ambiente do site a obra fica. O nome é também o da classe tema-* (temas.css).

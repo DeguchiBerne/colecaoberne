@@ -35,9 +35,11 @@ igual(f.folhasEmOrdem(cartas, 'valor').map(p => p.cartas.length), [9, 3]);
 
 assert.strictEqual(f.cartaPequena('https://a/M1S_1_R_JP_LG.png'), 'https://a/M1S_1_R_JP_SM.png');
 assert.strictEqual(f.cartaPequena('https://cards.scryfall.io/normal/front/a.jpg'), 'https://cards.scryfall.io/small/front/a.jpg');
+assert.strictEqual(f.cartaPequena('https://cards.lorcast.io/card/digital/normal/crd_1.avif?17'), 'https://cards.lorcast.io/card/digital/small/crd_1.avif?17');
 
 igual(f.curiosidadesDasCartas([]), []);
 const fatos = [...f.curiosidadesDasCartas(cartas)];
 assert.strictEqual(fatos[0], 'O fichário do Berne tem 15 cartas: 5 de Pokémon e 10 de Magic.');
+assert.ok(f.curiosidadesDasCartas([...cartas, { ...cartas[0], jogo: 'Lorcana', quantidade: 2 }])[0].endsWith(': 5 de Pokémon, 10 de Magic e 2 de Lorcana.'));
 assert.ok(fatos[1].includes('"Weedle", com 5') && fatos[2].includes('"Caos": 1 de 2'));
 console.log('fichario: todos os testes passaram');

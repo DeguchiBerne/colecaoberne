@@ -173,8 +173,8 @@
     <div id="modalDetalhes" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden z-50 flex items-center justify-center p-2 sm:p-4">
         <div id="modalBoxContainer" class="detalhe-fundo border-2 rounded-lg max-w-4xl w-full overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] relative transition-all duration-300">
             <button type="button" aria-label="Fechar" onclick="fecharModal()" class="absolute top-3 right-3 text-slate-200 hover:text-white bg-black/50 hover:bg-black/80 rounded-full w-8 h-8 flex items-center justify-center font-bold transition z-30">✕</button>
-            <div id="modalConteudo" class="grid grid-cols-1 md:grid-cols-2 max-h-[90vh] overflow-y-auto relative"></div>
-            <div class="hidden md:block absolute top-0 bottom-0 left-1/2 w-6 -ml-3 pointer-events-none dobra-livro z-20"></div>
+            <div id="modalConteudo" class="grid grid-cols-1 sm:grid-cols-2 max-h-[90vh] overflow-y-auto relative"></div>
+            <div class="hidden sm:block absolute top-0 bottom-0 left-1/2 w-6 -ml-3 pointer-events-none dobra-livro z-20"></div>
         </div>
     </div>
 
@@ -370,8 +370,8 @@
                         <span class="block text-xs font-bold text-slate-100">${esc(sala.nome)}</span>
                         <span class="block text-[11px] text-slate-300">${contar(obras.length)}</span>
                     </button>`;
-                }).join('');
-            area.innerHTML = cartoes && `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a ${ambiente === 'discoteca' ? 'jukebox' : 'estante'} inteira</h2><div class="flex ${!AMBIENTES[ambiente].caixas ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes}</div>`;
+                }).filter(Boolean);
+            area.innerHTML = cartoes.length < 2 ? '' : `<h2 class="titulo text-center text-lg mb-3">Escolha ${ambiente === 'biblioteca' ? 'um setor' : 'uma sala'} ou explore a ${ambiente === 'discoteca' ? 'jukebox' : 'estante'} inteira</h2><div class="flex ${!AMBIENTES[ambiente].caixas ? 'lg:grid lg:grid-cols-8' : 'sm:justify-center'} gap-3 overflow-x-auto pb-2">${cartoes.join('')}</div>`; // uma sala só: nada para escolher
         }
 
         function entrarNaSala(id) {
@@ -451,6 +451,8 @@
             document.getElementById('dicaEstante').hidden = !filtrados.length;
             document.getElementById('btnAnterior').disabled = document.getElementById('btnAnteriorFim').disabled = paginaAtual === 0;
             document.getElementById('btnProximo').disabled = document.getElementById('btnProximoFim').disabled = paginaAtual >= totalPaginas - 1;
+
+            document.getElementById('btnProximoFim').parentNode.style.display = totalPaginas > 1 ? '' : 'none';
 
             gravarEstado();
             renderizarPrateleiras(dadosPagina);
@@ -635,7 +637,9 @@
             if (!forma && !box) capa.firstChild.style.setProperty('--plastico', cor);
             const obra = { el: capa };
             const ajustar = () => {
-                const t = tamanhoDe(item), escala = matchMedia(forma ? '(max-width: 799px), (max-height: 499px)' : '(max-width: 639px)').matches ? 0.66 : 1; // no celular cabem 3 por prateleira; disco, fita e filme encolhem também no celular deitado (mesma medida no temas.css)
+                const t = tamanhoDe(item);
+                let escala = matchMedia(forma ? '(max-width: 799px), (max-height: 499px)' : '(max-width: 639px)').matches ? 0.66 : 1; // no celular cabem 3 por prateleira; disco, fita e filme encolhem também no celular deitado (mesma medida no temas.css)
+                if (forma === 'lp' && escala < 1) escala = Math.min(escala, larguraDoLP(larguraUtil()) / t.largura);
                 capa.style.width = (obra.largura = Math.round(t.largura * escala) + 12) + 'px'; // 12: respiro entre as capas
                 medidasFita(item, t, escala, fundura).forEach(([nome, v]) => capa.firstChild.style.setProperty(nome, v));
             };
@@ -651,10 +655,11 @@
             arrumarPrateleiras();
         }
 
+        const larguraUtil = () => Math.floor(document.getElementById('prateleirasWrapper').clientWidth * 0.85); // o resto são as colunas laterais da imagem
         // Enche cada prateleira até a largura dela acabar e passa para a próxima
         function arrumarPrateleiras() {
             const movel = document.getElementById('prateleirasWrapper');
-            const util = Math.floor(movel.clientWidth * 0.85); // o resto são as colunas laterais da imagem
+            const util = larguraUtil();
             const deFrente = verAtual() === 'capas';
             const focado = movel.contains(document.activeElement) ? document.activeElement : null;
             const prateleiras = [];
@@ -753,7 +758,7 @@
             modalBox.classList.add('mostra-colecao');
             modalBox.style.borderColor = corBase;
             const conteudo = document.getElementById('modalConteudo');
-            conteudo.innerHTML = `<section class="detalhe-fundo md:col-span-2 p-5 sm:p-7 text-center">
+            conteudo.innerHTML = `<section class="detalhe-fundo sm:col-span-2 p-5 sm:p-7 text-center">
                 <h2 class="titulo text-2xl px-8">${esc(box.titulo)}</h2>
                 <p class="text-sm text-slate-200 mt-1">${box.volumes.length} obras, ${edicoesDe(box)} edições na coleção</p>
                 <div id="volumesColecao" class="volumes-colecao"></div>
@@ -786,7 +791,7 @@
             const imagemExibida = temCapaReal ? capaUrl : 'https://placehold.co/300x450/1e293b/cbd5e1?text=Sem+capa';
 
             let paginaEsquerda = `
-                <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-black/40 relative shadow-inner">
+                <div class="detalhe-fundo p-6 flex flex-col items-center justify-center border-b sm:border-b-0 sm:border-r border-black/40 relative shadow-inner">
                     <div class="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent pointer-events-none"></div>
                     <div class="relative capa-abrindo">${seloCapa(capaUrl)}${htmlCapaAberta(imagemExibida, 'Capa da Obra')}</div>
                     <span class="mt-4 text-xs tracking-widest uppercase text-amber-400 font-bold">${esc(item.formato || 'Acervo')}</span>
@@ -827,7 +832,7 @@
                 </div>
             `;
 
-            conteudo.innerHTML = paginaEsquerda + paginaDireita + '<div id="albumObra" class="md:col-span-2"></div>';
+            conteudo.innerHTML = paginaEsquerda + paginaDireita + '<div id="albumObra" class="sm:col-span-2"></div>';
             itemAberto = item;
             if (emCaixa) abrirFita(corBase);
             desenharAlbum();
