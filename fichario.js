@@ -21,14 +21,15 @@ function lerCartas(linhas) {
         numero: String(linha[coluna.numero] ?? '').trim(),
         nome: String(linha[coluna.nome] ?? '').trim(),
         quantidade: Math.max(0, parseInt(linha[coluna.quantidade], 10) || 0),
+        foil: Math.max(0, parseInt(linha[coluna.foil], 10) || 0), // quantas dessas cópias são foil
         valor: Math.max(0, Number(linha[coluna.valor]) || 0), // menor preço à venda, em reais, por cópia; 0 = sem cotação
         energia: String(linha[coluna.energia] ?? '').trim(), // do Pokémon; no Magic, a cor; no Lorcana, a tinta
         imagem: /^https:\/\//.test(linha[coluna.imagem]) ? String(linha[coluna.imagem]) : ''
-    })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
+    })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c, foil: Math.min(c.foil, c.quantidade) }));
 }
 
 // Lorcana: a Liga recusa consultas automáticas, então o preço é o de mercado nos EUA (TCGplayer, pela API do Lorcast), convertido para reais.
-// A carta é achada pelo código que está na IMAGEM. Devolve { código: reais }
+// A carta é achada pelo código que está na IMAGEM. Devolve { precos: { código: reais }, foil: { código: reais } }
 async function buscarPrecosLorcana(colecoes) {
     const ler = async url => {
         const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
@@ -37,8 +38,8 @@ async function buscarPrecosLorcana(colecoes) {
     };
     const [edicoes, cambio] = await Promise.all([ler('https://api.lorcast.com/v0/sets'), ler('https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL')]);
     const listas = await Promise.all(edicoes.results.filter(e => colecoes.includes(e.name)).map(e => ler(`https://api.lorcast.com/v0/sets/${e.id}/cards`)));
-    // As mais raras só existem brilhantes (usd_foil)
-    return Object.fromEntries(listas.flat().map(c => [c.id, Math.round((c.prices?.usd || c.prices?.usd_foil || 0) * cambio.rates.BRL * 100) / 100]).filter(([, reais]) => reais > 0));
+    const precosDe = tipo => Object.fromEntries(listas.flat().map(c => [c.id, Math.round((c.prices?.[tipo] || 0) * cambio.rates.BRL * 100) / 100]).filter(([, reais]) => reais > 0));
+    return { precos: precosDe('usd'), foil: precosDe('usd_foil') };
 }
 
 // Preenche o valor das cartas de Lorcana sem VALOR na planilha. Consulta uma vez por dia; se falhar, vale a última consulta
@@ -48,17 +49,22 @@ async function cotarLorcana(cartas) {
     const colecoes = [...new Set(semValor.map(c => c.colecao))];
     let guardado = null;
     try { guardado = JSON.parse(localStorage.getItem('precosLorcana')); } catch (e) { /* estragado: busca de novo */ }
-    if (!guardado || Date.now() - guardado.quando > 864e5 || colecoes.some(c => !guardado.colecoes.includes(c))) {
+    if (!guardado?.foil || Date.now() - guardado.quando > 864e5 || colecoes.some(c => !guardado.colecoes.includes(c))) {
         try {
-            guardado = { quando: Date.now(), colecoes, precos: await buscarPrecosLorcana(colecoes) };
+            guardado = { quando: Date.now(), colecoes, ...await buscarPrecosLorcana(colecoes) };
             try { localStorage.setItem('precosLorcana', JSON.stringify(guardado)); } catch (e) { /* cache cheio: segue sem */ }
         } catch (e) { console.warn('Sem os preços novos de Lorcana.', e); }
     }
     semValor.forEach(c => {
-        c.valor = guardado?.precos[/crd_\w+/.exec(c.imagem)?.[0]] || 0;
+        const codigo = /crd_\w+/.exec(c.imagem)?.[0], normal = guardado?.precos[codigo] || 0, foil = guardado?.foil?.[codigo] || 0;
+        c.valor = c.foil ? foil || normal : normal || foil; // as mais raras só existem em foil
+        c.valorNormal = foil && c.foil && c.foil < c.quantidade ? normal : 0; // só quando há cópias dos dois tipos: aí o valor é o da foil
         c.valorEua = c.valor > 0;
     });
 }
+
+// Quanto valem todas as cópias da carta, com as foil pelo preço delas
+const valorDasCopias = c => c.foil * c.valor + (c.quantidade - c.foil) * (c.valorNormal || c.valor);
 
 // Só há o que completar (temFaltantes) quando a aba também lista as cartas que faltam, com quantidade 0
 function contarCartas(cartas) {
@@ -249,7 +255,9 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && (c.valorEua ? `cerca de ${emReais(c.valor)} (preço nos EUA)` : 'a partir de ' + emReais(c.valor))]].filter(([, v]) => v);
+        const copias = c.foil ? `${c.quantidade} (${c.foil < c.quantidade ? c.foil + ' ' : ''}foil)` : c.quantidade || 'Ainda falta';
+        const preco = v => v && (c.valorEua ? `cerca de ${emReais(v)} (preço nos EUA)` : 'a partir de ' + emReais(v));
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], [JOGOS[c.jogo]?.energia[0] || 'Energia', c.energia], ['Cópias', copias], ['Valor de mercado', preco(c.valorNormal || c.valor)], ['Valor da foil', c.valorNormal && preco(c.valor)]].filter(([, v]) => v);
         $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
