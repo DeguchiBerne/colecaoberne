@@ -295,7 +295,8 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
     const movel = document.getElementById('fichario') || document.querySelector('.movel');
     const pintarDiscreto = () => raiz.classList.toggle('berninho-discreto', movelAtras && balao.hidden);
     let movelAtras = false;
-    if (movel) new IntersectionObserver(([e]) => { movelAtras = e.isIntersecting; pintarDiscreto(); }, { root: document, rootMargin: '-85% 0px 0px 0px' }).observe(movel);
+    // Vale o último aviso: ao abrir o fichário, o navegador pode entregar "fora" e "dentro" juntos
+    if (movel) new IntersectionObserver(avisos => { movelAtras = avisos.at(-1).isIntersecting; pintarDiscreto(); }, { root: document, rootMargin: '-85% 0px 0px 0px' }).observe(movel);
     new MutationObserver(pintarDiscreto).observe(balao, { attributes: true, attributeFilter: ['hidden'] });
 
     // Ao chegar em um ambiente diferente do anterior, comenta uma vez por visita
