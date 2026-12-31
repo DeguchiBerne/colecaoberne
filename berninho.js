@@ -241,7 +241,7 @@ let avisarSemResultado = () => {}; // o acervo chama a cada busca
             ...(noFichario ? [] : tema() === 'discoteca' ? [['Como vejo um disco?', () => mostrar('.movel', 'Clique em um disco para tirá-lo da jukebox. Aberto, ele gira e mostra o verso.')]] : [['Como vejo uma obra?', () => mostrar('.movel', 'Clique em uma obra para tirá-la da estante. Nas coleções, aparece um álbum com a capa de cada número.')]]),
             ['Me surpreenda', () => { calar(); surpreender(); }]
         ] : [
-            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. No TCG, as cartas de Pokémon e Magic. E na Discoteca, os LPs e CDs.')],
+            ['Que porta eu escolho?', () => mostrar('main .grid', 'Na Biblioteca ficam os livros. Na Banca, os quadrinhos. Na Locadora, os filmes e os videogames. No TCG, as cartas de Pokémon, Magic e Lorcana. E na Discoteca, os LPs e CDs.')],
             ['Quem é você?', () => falar('Sou um berne, ué! O mascote do Berne. Moro nesta coleção e só devoro histórias.', [VOLTAR])]
         ];
         falar(falas().menu, [...ajuda, ['Conte uma curiosidade', curiosidade], ['Esconder o Berninho', esconder]]);

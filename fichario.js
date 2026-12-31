@@ -5,7 +5,7 @@
 const JOGOS = {
     'Pokémon': { frase: 'As que faltam ficam apagadas no bolso.', verso: 'https://tcg.pokemon.com/assets/img/global/tcg-card-back-2x.jpg' },
     'Magic': { juntas: true, frase: 'Edições clássicas, em ordem de lançamento.', verso: 'https://backs.scryfall.io/normal/0/a/0aeebaf5-8c7d-4636-9e82-8c27447861f7.jpg' },
-    'Lorcana': { frase: 'As cartas ainda estão chegando.', verso: '' }
+    'Lorcana': { frase: 'Personagens da Disney, com as que faltam apagadas.', verso: 'https://upload.wikimedia.org/wikipedia/en/2/25/Lorcana_Card_Back.png' }
 };
 const BOLSOS = 9;
 
@@ -21,7 +21,7 @@ function lerCartas(linhas) {
         nome: String(linha[coluna.nome] ?? '').trim(),
         quantidade: Math.max(0, parseInt(linha[coluna.quantidade], 10) || 0),
         valor: Math.max(0, Number(linha[coluna.valor]) || 0), // menor preço à venda, em reais, por cópia; 0 = sem cotação
-        energia: String(linha[coluna.energia] ?? '').trim(), // do Pokémon; no Magic, a cor
+        energia: String(linha[coluna.energia] ?? '').trim(), // do Pokémon; no Magic, a cor; no Lorcana, a tinta
         imagem: /^https:\/\//.test(linha[coluna.imagem]) ? String(linha[coluna.imagem]) : ''
     })).filter(c => c.jogo && c.nome).map((c, i) => ({ id: i, ...c }));
 }
@@ -86,14 +86,14 @@ function listarEnergias(campo, cartas, escolhida) {
 const emReais = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 // Imagem menor, para os bolsos
-const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/');
+const cartaPequena = url => url.replace('/high.webp', '/low.webp').replace(/_LG\.png$/, '_SM.png').replace('scryfall.io/normal/', 'scryfall.io/small/').replace('lorcast.io/card/digital/normal/', 'lorcast.io/card/digital/small/');
 
 // Curiosidades que o Berninho conta (berninho.js)
 function curiosidadesDasCartas(cartas) {
     if (!cartas.length) return [];
     const geral = contarCartas(cartas), fatos = [];
     const jogos = Object.keys(JOGOS).map(j => [j, contarCartas(cartas.filter(c => c.jogo === j)).copias]).filter(([, n]) => n);
-    fatos.push(`O fichário do Berne tem ${geral.copias} cartas: ${jogos.map(([j, n]) => `${n} de ${j}`).join(' e ')}.`);
+    fatos.push(`O fichário do Berne tem ${geral.copias} cartas: ${new Intl.ListFormat('pt-BR').format(jogos.map(([j, n]) => `${n} de ${j}`))}.`);
     const maisRepetida = cartas.reduce((a, b) => b.quantidade > a.quantidade ? b : a);
     if (maisRepetida.quantidade > 1) fatos.push(`A carta mais repetida daqui é "${maisRepetida.nome}", com ${maisRepetida.quantidade} cópias. Alguém quer trocar?`);
     const [perto] = porColecao(cartas).map(([nome, lista]) => [nome, contarCartas(lista)]).filter(([, n]) => n.temFaltantes)
@@ -200,7 +200,7 @@ let cartas = [];
         fotos = verso ? { carta: { verso } } : {}; // montarFita busca o verso aqui
         montarFita($('cartaPalco'), item, { largura: 63, altura: 88 }, c.imagem ? `<img src="${esc(c.imagem)}" alt="${esc(c.nome)}">` : `<span class="exposta-titulo">${esc(c.nome)}</span>`);
         $('cartaPalco').querySelector('.fita').classList.toggle('falta', !c.quantidade);
-        const dados = [['Coleção', c.colecao], ['Número', c.numero], [c.jogo === 'Magic' ? 'Cor' : 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
+        const dados = [['Coleção', c.colecao], ['Número', c.numero], [{ Magic: 'Cor', Lorcana: 'Tinta' }[c.jogo] || 'Energia', c.energia], ['Cópias', c.quantidade || 'Ainda falta'], ['Valor de mercado', c.valor && 'a partir de ' + emReais(c.valor)]].filter(([, v]) => v);
         $('cartaDados').dataset.jogo = c.jogo; // escolhe a letra do nome (temas.css)
         $('cartaDados').innerHTML = `<h2 class="titulo">${esc(c.nome)}</h2><dl>${dados.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
         $('modalDetalhes').classList.remove('hidden');
