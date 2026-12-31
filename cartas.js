@@ -1,5 +1,5 @@
 // Cartas do painel admin: muda as quantidades da aba "cartas". As mudanças se juntam na tela e vão todas de uma vez.
-// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, porColecao, cartaPequena, emReais, filtros).
+// Depende de common.js (postar, obterSenha, esc, normalizar) e fichario.js (lerCartas, cotarLorcana, porColecao, cartaPequena, emReais, filtros).
 
 (function painelCartas() {
     const POR_VEZ = 48, MAXIMO = 999; // MAXIMO também está em Planilha.gs (salvarCartas)
@@ -14,6 +14,7 @@
             const resposta = await (await fetch(API_URL + '?cartas=1')).json();
             const lidas = lerCartas(resposta);
             if (!lidas) throw new Error('Resposta sem as cartas.');
+            await cotarLorcana(lidas);
             linhas = resposta;
             lista = lidas;
         } catch (e) {
@@ -27,7 +28,7 @@
         $('cartasJogo').value = lista.some(c => c.jogo === jogo) ? jogo : '';
         listarColecoes($('cartasColecao').value);
         const minhas = lista.filter(c => c.quantidade), semValor = minhas.filter(c => !c.valor).length;
-        $('cartasValor').textContent = minhas.length === semValor ? '' : `Valor de mercado das minhas cartas: a partir de ${emReais(minhas.reduce((n, c) => n + c.quantidade * c.valor, 0))}${semValor ? ` (${semValor} sem cotação)` : ''}`;
+        $('cartasValor').textContent = minhas.length === semValor ? '' : `Valor de mercado das minhas cartas: a partir de ${emReais(minhas.reduce((n, c) => n + c.quantidade * c.valor, 0))}${semValor ? ` (${semValor} sem cotação)` : ''}${minhas.some(c => c.valorEua) ? '. Lorcana entra pelo preço nos EUA, atualizado todo dia.' : ''}`;
         $('cartasArea').hidden = false;
         desenhar();
         consultarPrecos();
@@ -63,6 +64,7 @@
         }
     }
     function nomearBotaoDePrecos() {
+        $('precosAtualizar').hidden = $('cartasJogo').value === 'Lorcana'; // não passa pela fila da Liga: atualiza sozinho (cotarLorcana)
         $('precosAtualizar').textContent = `💰 Atualizar preços: ${$('cartasColecao').value || $('cartasJogo').value || 'todas as cartas'}`;
     }
 
