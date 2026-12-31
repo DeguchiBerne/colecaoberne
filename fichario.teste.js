@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(__dirname + '/common.js', 'utf8').match(/const normalizar.*/)[0] + fs.readFileSync(__dirname + '/fichario.js', 'utf8')
-    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, cartaNitida, curiosidadesDasCartas, naFaixa, listarEnergias, atendeAoLink, cotarLorcana };', ctx);
+    + ';this.f = { lerCartas, contarCartas, porColecao, emFolhas, folhasEmOrdem, cartaPequena, cartaNitida, curiosidadesDasCartas, naFaixa, listarEnergias, atendeAoLink, cotarLorcana, valorDasCopias };', ctx);
 const { f } = ctx, igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 assert.strictEqual(f.lerCartas([{ TITULO: 'Batman' }]), null, 'servidor antigo devolve obras');
@@ -13,9 +13,11 @@ const cartas = f.lerCartas([['NOME', 'JOGO', 'COLEÇÃO', 'NUMERO', 'QUANTIDADE'
     ['Weedle', 'Pokémon', 'Caos', 1, 5, 'https://a/high.webp'], ['Kakuna', 'Pokémon', 'Caos', 2, '', 'javascript:alert(1)'],
     ...Array.from({ length: 10 }, (_, i) => ['Carta ' + i, 'Magic', 'Mirage', i, 1, '']), ['', '', '', '', '', '']]);
 assert.strictEqual(cartas.length, 12);
-igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, valor: 0, energia: '', imagem: 'https://a/high.webp' });
+igual(cartas[0], { id: 0, linha: 2, jogo: 'Pokémon', colecao: 'Caos', numero: '1', nome: 'Weedle', quantidade: 5, foil: 0, valor: 0, energia: '', imagem: 'https://a/high.webp' });
 assert.strictEqual(cartas[1].imagem, '');
 igual(f.lerCartas([['JOGO', 'NOME', 'VALOR'], ['Magic', 'A', 1.5], ['Magic', 'B', ''], ['Magic', 'C', '#N/A']]).map(c => c.valor), [1.5, 0, 0]);
+// FOIL: quantas das cópias são foil; nunca mais que a quantidade
+igual(f.lerCartas([['JOGO', 'NOME', 'QUANTIDADE', 'FOIL'], ['Magic', 'A', 3, 1], ['Magic', 'B', 1, 5], ['Magic', 'C', 0, 1], ['Magic', 'D', 2, ''], ['Magic', 'E', 2, -1]]).map(c => c.foil), [1, 1, 0, 0, 0]);
 igual([0, 0.99, 1, 9.99, 10, 200, 3095].map(v => ['', '0-1', '1-10', '200-'].map(x => +f.naFaixa(v, x)).join('')), ['1000', '1100', '1010', '1010', '1000', '1001', '1001']);
 igual(f.contarCartas(cartas.slice(0, 2)), { distintas: 1, copias: 5, total: 2, temFaltantes: true });
 const folhas = lista => f.emFolhas(lista).map(p => [p.colecoes.join('+'), p.cartas.length]);
@@ -60,7 +62,7 @@ assert.ok(fatos[1].includes('"Weedle", com 5') && fatos[2].includes('"Caos": 1 d
     let consultas = 0, noAr = true;
     const respostas = {
         sets: { results: [{ id: 's8', name: 'Jafar' }, { id: 's9', name: 'Outra' }] },
-        's8/cards': [{ id: 'crd_a1', prices: { usd: '0.07', usd_foil: '9' } }, { id: 'crd_b2', prices: { usd_foil: '100' } }, { id: 'crd_c3', prices: {} }],
+        's8/cards': [{ id: 'crd_a1', prices: { usd: '0.07', usd_foil: '9' } }, { id: 'crd_b2', prices: { usd_foil: '100' } }, { id: 'crd_c3', prices: {} }, { id: 'crd_d4', prices: { usd: '0.2' } }],
         'latest?base=USD&symbols=BRL': { rates: { BRL: 5 } }
     };
     Object.assign(ctx, {
@@ -80,5 +82,24 @@ assert.ok(fatos[1].includes('"Weedle", com 5') && fatos[2].includes('"Caos": 1 d
     igual(await cotar(), [0.35, 500, 0, 30, 0]); // fora do ar: vale a última consulta
     delete guardados.precosLorcana;
     igual(await cotar(), [0, 0, 0, 30, 0]);
+
+    // Cópias foil: [preço da cópia mais cara (vale na ordem e no filtro), preço da normal quando há dos dois tipos, valor de todas as cópias]
+    const comFoil = async () => {
+        const lista = f.lerCartas([['JOGO', 'COLECAO', 'NOME', 'IMAGEM', 'QUANTIDADE', 'FOIL'],
+            ...[['a1', 3, 1], ['a1', 1, 1], ['a1', 2, 0], ['a1', 0, 0], ['d4', 2, 1]].map(([n, copias, foil]) => ['Lorcana', 'Jafar', n, id(n), copias, foil])]);
+        await f.cotarLorcana(lista);
+        return lista.map(c => [c.valor, c.valorNormal, f.valorDasCopias(c)]);
+    };
+    noAr = true;
+    igual(await comFoil(), [[45, 0.35, 45.7], [45, 0, 45], [0.35, 0, 0.7], [0.35, 0, 0], [1, 0, 2]]); // d4 não tem cotação da foil: vale a normal
+    // Guardado de hoje, mas de antes da coluna FOIL: busca de novo; fora do ar, vale o que tem
+    const antigo = JSON.stringify({ quando: Date.now(), colecoes: ['Jafar'], precos: { crd_a1: 0.25 } });
+    guardados.precosLorcana = antigo;
+    igual((await comFoil())[1], [45, 0, 45]);
+    guardados.precosLorcana = antigo;
+    noAr = false;
+    igual((await comFoil()).slice(0, 2), [[0.25, 0, 0.75], [0.25, 0, 0.25]]);
+    // Fora da Lorcana o preço é um só, o do VALOR
+    igual(f.lerCartas([['JOGO', 'NOME', 'QUANTIDADE', 'FOIL', 'VALOR'], ['Magic', 'A', 3, 1, 2]]).map(f.valorDasCopias), [6]);
     console.log('fichario: todos os testes passaram');
 })().catch(e => { console.error(e); process.exitCode = 1; });
