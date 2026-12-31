@@ -70,7 +70,7 @@
         const nomes = porColecao(lista.filter(c => !$('cartasJogo').value || c.jogo === $('cartasJogo').value)).map(([nome]) => nome);
         $('cartasColecao').innerHTML = '<option value="">Todas as coleções</option>' + nomes.map(n => `<option>${esc(n)}</option>`).join('');
         $('cartasColecao').value = nomes.includes(escolhida) ? escolhida : '';
-        listarEnergias($('cartasEnergia'), lista.filter(c => !$('cartasJogo').value || c.jogo === $('cartasJogo').value), $('cartasEnergia').value);
+        listarEnergias($('cartasEnergia'), lista.filter(c => !$('cartasJogo').value || c.jogo === $('cartasJogo').value), $('cartasEnergia').value, $('cartasJogo').value);
         nomearBotaoDePrecos();
     }
 
